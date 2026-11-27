@@ -1,0 +1,1822 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jenn Voice Studio · 나만의 미니 보이스 스튜디오</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="목소리 샘플을 등록하고 대본으로 AI 음성을 만들어 MP3로 저장하는 개인용 미니 보이스 스튜디오.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Jenn Voice">
+<meta name="theme-color" content="#f6f5f1">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%233d5a75'/%3E%3Cg fill='none' stroke='%23f6f5f1' stroke-width='9' stroke-linecap='round'%3E%3Crect x='72' y='46' width='36' height='60' rx='18'/%3E%3Cpath d='M56 92a34 34 0 0 0 68 0M90 126v18M74 144h32'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233d5a75'/%3E%3Cg fill='none' stroke='%23f6f5f1' stroke-width='2.2' stroke-linecap='round'%3E%3Crect x='12.5' y='8' width='7' height='11' rx='3.5'/%3E%3Cpath d='M9.5 16.5a6.5 6.5 0 0 0 13 0M16 23v3'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f6f5f1;
+  --card:#fffdf9;
+  --ink:#28323f;
+  --ink-soft:#5d6b7a;
+  --ink-mute:#8b97a4;
+  --line:#e5e3db;
+  --line-strong:#d3d7da;
+  --blue:#3d5a75;
+  --blue-deep:#2f4760;
+  --blue-mid:#6d8fa8;
+  --blue-soft:#eaf0f5;
+  --blue-soft-2:#f2f6f9;
+  --sand:#f0ece2;
+  --ok:#4a7a63;
+  --warn:#a8763f;
+  --err:#a4553f;
+  --rec:#b05a4a;
+  --shadow:0 10px 30px -24px rgba(40,50,63,.55);
+  --radius:18px;
+  --tap:46px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{
+  margin:0;
+  min-height:100vh;
+  min-height:100dvh;
+  background:
+    radial-gradient(1200px 520px at 78% -12%, #e9eff4 0%, rgba(233,239,244,0) 62%),
+    radial-gradient(900px 460px at 4% 4%, #f2efe7 0%, rgba(242,239,231,0) 58%),
+    var(--bg);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",system-ui,"Segoe UI",sans-serif;
+  font-size:16px;
+  line-height:1.55;
+  letter-spacing:-0.01em;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,p{margin:0}
+button{font-family:inherit}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* ---------- layout ---------- */
+.topbar{
+  position:sticky;top:0;z-index:30;
+  padding-top:env(safe-area-inset-top);
+  background:rgba(246,245,241,.88);
+  -webkit-backdrop-filter:saturate(1.25) blur(14px);
+  backdrop-filter:saturate(1.25) blur(14px);
+  border-bottom:1px solid rgba(229,227,219,.9);
+}
+.topbar-in{
+  max-width:780px;margin:0 auto;
+  padding:10px max(14px,env(safe-area-inset-left)) 10px max(14px,env(safe-area-inset-right));
+  display:flex;align-items:center;gap:10px;
+}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.brand-mark{
+  width:32px;height:32px;border-radius:10px;flex:0 0 auto;
+  background:linear-gradient(160deg,#4b6b88,#2f4760);
+  display:grid;place-items:center;box-shadow:0 6px 14px -10px rgba(40,60,80,.9);
+}
+.brand-mark svg{width:17px;height:17px}
+.brand-txt{min-width:0}
+.brand-txt b{display:block;font-size:14.5px;letter-spacing:-.02em;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-txt span{display:block;font-size:11.5px;color:var(--ink-mute);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{
+  margin-left:auto;flex:0 0 auto;
+  display:inline-flex;align-items:center;gap:6px;
+  height:30px;padding:0 11px;border-radius:99px;
+  font-size:12px;font-weight:600;letter-spacing:-.01em;
+  background:#eeede7;color:var(--ink-soft);border:1px solid var(--line);
+  white-space:nowrap;
+}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--ink-mute)}
+.chip.live{background:#eaf1ee;color:#3f6a57;border-color:#d5e5db}
+.chip.live .dot{background:#4a7a63}
+.chip.demo{background:#f3eee6;color:#8a6b46;border-color:#e7ddcd}
+.chip.demo .dot{background:#b28a56}
+
+.wrap{
+  width:100%;max-width:780px;margin:0 auto;
+  padding:18px max(14px,env(safe-area-inset-left)) calc(40px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-right));
+}
+@media (min-width:700px){
+  .wrap{padding:26px 24px 60px}
+}
+
+/* ---------- hero ---------- */
+.hero{padding:4px 2px 16px}
+.hero h1{font-size:21px;line-height:1.34;letter-spacing:-.03em;font-weight:700}
+.hero h1 em{font-style:normal;color:var(--blue)}
+.hero p{margin-top:7px;font-size:13.5px;color:var(--ink-soft);line-height:1.6}
+@media (min-width:700px){.hero h1{font-size:25px}.hero p{font-size:14px}}
+
+/* ---------- step nav ---------- */
+.stepnav{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:6px;
+  background:#efeee8;border:1px solid var(--line);border-radius:14px;padding:5px;
+  margin-bottom:18px;
+}
+.stepnav button{
+  appearance:none;border:0;background:transparent;color:var(--ink-soft);
+  min-height:38px;border-radius:10px;font-size:12.5px;font-weight:600;letter-spacing:-.02em;
+  display:flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;
+  transition:background .18s ease,color .18s ease,box-shadow .18s ease;
+  -webkit-tap-highlight-color:transparent;
+  padding:0 4px;
+}
+.stepnav button .n{
+  width:17px;height:17px;border-radius:50%;background:#dcdcd3;color:#6d7581;
+  display:grid;place-items:center;font-size:10.5px;font-weight:700;flex:0 0 auto;
+}
+.stepnav button.on{background:var(--card);color:var(--blue-deep);box-shadow:0 4px 12px -10px rgba(40,50,63,.8)}
+.stepnav button.on .n{background:var(--blue);color:#fff}
+.stepnav button:active{transform:translateY(1px)}
+@media (max-width:355px){.brand-txt span{display:none}.stepnav button{font-size:11.5px}}
+
+/* ---------- cards ---------- */
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:16px;
+  box-shadow:var(--shadow);
+  margin-bottom:14px;
+  scroll-margin-top:76px;
+}
+@media (min-width:700px){.card{padding:22px;margin-bottom:16px}}
+.card-head{display:flex;align-items:flex-start;gap:11px;margin-bottom:14px}
+.card-head .num{
+  flex:0 0 auto;width:29px;height:29px;border-radius:50%;
+  display:grid;place-items:center;font-size:13px;font-weight:700;
+  background:var(--blue-soft);color:var(--blue);border:1px solid #dbe5ec;
+}
+.card-head .num.key{background:var(--sand);color:#8a6f45;border-color:#e8dfcd}
+.card-head h2{font-size:15.5px;letter-spacing:-.02em;font-weight:700;line-height:1.35}
+.card-head p{font-size:12.5px;color:var(--ink-mute);margin-top:2px;line-height:1.45}
+
+.field{margin-bottom:15px}
+.field:last-child{margin-bottom:0}
+.label{
+  display:flex;align-items:center;gap:6px;
+  font-size:12.5px;font-weight:700;color:var(--ink-soft);
+  letter-spacing:-.01em;margin-bottom:7px;
+}
+.label .hint{font-weight:500;color:var(--ink-mute);font-size:11.5px}
+.label .tool{
+  width:17px;height:17px;border-radius:50%;border:1px solid #ccd4da;background:#f3f6f8;
+  color:var(--blue-mid);font-size:11px;font-weight:700;line-height:1;
+  display:grid;place-items:center;cursor:help;flex:0 0 auto;padding:0;
+  font-family:Georgia,serif;font-style:italic;
+}
+.help{font-size:12px;color:var(--ink-mute);line-height:1.55;margin-top:6px}
+.help b{color:var(--ink-soft);font-weight:600}
+
+/* ---------- inputs ---------- */
+input[type=text],input[type=password],textarea,select{
+  width:100%;
+  font-family:inherit;
+  font-size:16px; /* iOS 확대 방지 */
+  color:var(--ink);
+  background:#fff;
+  border:1px solid var(--line-strong);
+  border-radius:12px;
+  padding:12px 13px;
+  min-height:var(--tap);
+  transition:border-color .15s ease, box-shadow .15s ease, background .15s ease;
+  -webkit-appearance:none;appearance:none;
+}
+input[type=password]{letter-spacing:.04em}
+input[type=text]:focus,input[type=password]:focus,textarea:focus,select:focus{
+  outline:none;border-color:var(--blue-mid);box-shadow:0 0 0 3px rgba(109,143,168,.16);
+}
+input::placeholder,textarea::placeholder{color:#a9b3bc}
+textarea{min-height:132px;resize:vertical;line-height:1.62}
+select{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%236d8fa8' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 13px center;
+  padding-right:36px;
+}
+.input-row{display:flex;gap:8px;align-items:stretch}
+.input-row > :first-child{min-width:0;flex:1 1 auto}
+.icon-btn{
+  flex:0 0 auto;min-width:56px;height:var(--tap);
+  border:1px solid var(--line-strong);background:#fff;border-radius:12px;
+  font-size:12.5px;font-weight:600;color:var(--blue);cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.icon-btn:active{background:#f4f6f8}
+
+/* ---------- buttons ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-height:var(--tap);padding:0 18px;border-radius:12px;
+  border:1px solid transparent;font-size:14.5px;font-weight:700;letter-spacing:-.02em;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:transform .12s ease, background .18s ease, box-shadow .18s ease, opacity .18s ease;
+  text-align:center;
+}
+.btn:active{transform:translateY(1px)}
+.btn svg{width:17px;height:17px;flex:0 0 auto}
+.btn-primary{
+  background:linear-gradient(180deg,#4a6884,#35506b);color:#fff;
+  box-shadow:0 10px 22px -14px rgba(47,71,96,.95);
+}
+.btn-primary:hover{background:linear-gradient(180deg,#4f708d,#395570)}
+.btn-ghost{background:#fff;border-color:var(--line-strong);color:var(--blue)}
+.btn-ghost:hover{background:#f7f9fb}
+.btn-soft{background:var(--blue-soft);color:var(--blue-deep);border-color:#dde7ee}
+.btn-soft:hover{background:#e3ecf2}
+.btn-record{background:#fff;border-color:#e2cfc9;color:var(--rec)}
+.btn-record.rec{background:var(--rec);border-color:var(--rec);color:#fff;animation:pulse 1.7s ease-in-out infinite}
+.btn:disabled{opacity:.42;cursor:not-allowed;box-shadow:none;transform:none}
+.btn-wide{width:100%}
+.btn-row{display:flex;gap:9px;flex-wrap:wrap}
+@media (max-width:540px){.btn-row>.btn{flex:1 1 100%}}
+@media (max-width:540px){.btn-row.tight{flex-wrap:nowrap}.btn-row.tight>.btn{flex:1 1 0;padding:0 12px;font-size:14px}}
+.link-row{display:flex;justify-content:flex-end;margin-top:7px}
+.link-btn{
+  appearance:none;border:0;background:transparent;padding:4px 0;margin:0;
+  color:var(--blue-mid);font-size:12.5px;font-weight:600;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;text-decoration:underline;text-underline-offset:3px;
+}
+
+/* ---------- status ---------- */
+.status{
+  display:none;align-items:flex-start;gap:7px;
+  font-size:12.5px;line-height:1.55;margin-top:10px;
+  padding:9px 11px;border-radius:10px;
+  border:1px solid transparent;word-break:keep-all;
+}
+.status.show{display:flex}
+.status.info{background:var(--blue-soft-2);border-color:#dfe8ee;color:#4a6478}
+.status.ok{background:#eef4f0;border-color:#d9e7de;color:#3f6a57}
+.status.warn{background:#f8f2e9;border-color:#ecdfcb;color:#8a6b46}
+.status.err{background:#f9efec;border-color:#eed9d3;color:#95513f}
+.status .st-ico{flex:0 0 auto;font-weight:700}
+
+/* ---------- dropzone ---------- */
+.drop{
+  border:1.5px dashed #ccd6dd;border-radius:15px;background:#fbfaf6;
+  padding:20px 14px;text-align:center;transition:.18s ease;cursor:pointer;
+}
+.drop.over{border-color:var(--blue-mid);background:var(--blue-soft);transform:scale(.995)}
+.drop-ico{
+  width:40px;height:40px;margin:0 auto 9px;border-radius:12px;
+  background:#fff;border:1px solid var(--line);display:grid;place-items:center;
+}
+.drop-ico svg{width:20px;height:20px}
+.drop b{display:block;font-size:13.5px;font-weight:700;letter-spacing:-.02em}
+.drop span{display:block;font-size:11.5px;color:var(--ink-mute);margin-top:3px}
+@media (min-width:700px){.drop{padding:26px 18px}}
+
+/* ---------- audio ---------- */
+.audio-box{
+  background:var(--blue-soft-2);border:1px solid #e2eaf0;border-radius:12px;
+  padding:11px 12px;margin-top:11px;
+}
+.audio-box audio{width:100%;display:block;height:38px}
+.audio-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--ink-soft);margin-top:7px}
+.audio-meta .pill{
+  background:#fff;border:1px solid var(--line);border-radius:99px;padding:2px 9px;
+  font-size:11px;color:var(--ink-soft);
+}
+.audio-meta .spacer{flex:1 1 auto}
+
+/* ---------- recorder ---------- */
+.rec-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rec-timer{
+  font-variant-numeric:tabular-nums;font-size:14px;font-weight:700;color:var(--ink-soft);
+  min-width:52px;letter-spacing:.02em;
+}
+.rec-timer.live{color:var(--rec)}
+.rec-note{font-size:11.5px;color:var(--ink-mute);margin-top:8px}
+
+/* ---------- voice list ---------- */
+.voice-list{display:flex;flex-direction:column;gap:8px;margin-top:11px}
+.voice-item{
+  display:flex;align-items:center;gap:9px;
+  border:1px solid var(--line);border-radius:13px;background:#fff;
+  padding:10px 12px;min-height:54px;
+}
+.voice-item.sel{border-color:#b9cdd9;background:var(--blue-soft-2);box-shadow:inset 0 0 0 1px rgba(109,143,168,.2)}
+.v-ico{
+  width:30px;height:30px;border-radius:50%;flex:0 0 auto;
+  background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;
+  font-size:11.5px;font-weight:700;letter-spacing:-.02em;
+}
+.voice-item.sel .v-ico{background:var(--blue);color:#fff}
+.v-main{min-width:0;flex:1 1 auto}
+.v-main b{display:block;font-size:13.5px;font-weight:700;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v-main span{display:block;font-size:11px;color:var(--ink-mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v-act{
+  flex:0 0 auto;border:1px solid var(--line-strong);background:#fff;border-radius:9px;
+  height:32px;min-width:44px;padding:0 10px;font-size:11.5px;font-weight:600;color:var(--blue);cursor:pointer;
+}
+.v-act:active{background:#f2f5f7}
+.empty{
+  font-size:12.5px;color:var(--ink-mute);text-align:center;
+  padding:16px 10px;border:1px dashed var(--line);border-radius:12px;background:#fbfaf7;line-height:1.6;
+}
+
+/* ---------- sliders ---------- */
+.slider-field{margin-bottom:16px}
+.slider-top{display:flex;align-items:center;gap:6px;margin-bottom:9px}
+.slider-top .label{margin:0;flex:1 1 auto}
+.val{
+  font-variant-numeric:tabular-nums;font-size:12.5px;font-weight:700;color:var(--blue);
+  background:var(--blue-soft);border-radius:7px;padding:2px 8px;min-width:44px;text-align:center;
+}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;
+  width:100%;height:28px;margin:0;background:transparent;cursor:pointer;
+}
+input[type=range]::-webkit-slider-runnable-track{
+  height:6px;border-radius:99px;
+  background-color:#e6e5de;
+  background-image:linear-gradient(90deg,#7fa1b8,#3d5a75);
+  background-repeat:no-repeat;
+  background-size:var(--fill,50%) 100%;
+  border-radius:99px;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;
+  width:24px;height:24px;margin-top:-9px;border-radius:50%;
+  background:#fff;border:3px solid var(--blue);
+  box-shadow:0 2px 7px rgba(47,71,96,.28);
+}
+input[type=range]::-moz-range-track{
+  height:6px;border-radius:99px;background:#e6e5de;
+}
+input[type=range]::-moz-range-progress{height:6px;border-radius:99px;background:linear-gradient(90deg,#7fa1b8,#3d5a75)}
+input[type=range]::-moz-range-thumb{
+  width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--blue);
+  box-shadow:0 2px 7px rgba(47,71,96,.28);
+}
+input[type=range]:focus{outline:none}
+input[type=range]:focus::-webkit-slider-thumb{box-shadow:0 0 0 4px rgba(109,143,168,.2)}
+.scale{display:flex;justify-content:space-between;font-size:10.5px;color:#a3adb5;margin-top:-2px}
+
+/* ---------- result ---------- */
+.result{
+  margin-top:14px;border:1px solid #d8e4e9;border-radius:15px;
+  background:linear-gradient(180deg,#f7fafb,#fff);
+  padding:14px;display:none;
+}
+.result.show{display:block;animation:rise .28s ease}
+.result-top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.result-top b{font-size:13px;letter-spacing:-.02em}
+.badge{
+  font-size:10.5px;font-weight:700;color:#3f6a57;background:#eaf2ed;
+  border:1px solid #d6e5db;border-radius:99px;padding:2px 8px;white-space:nowrap;
+}
+.badge.demo{color:#8a6b46;background:#f7f1e7;border-color:#e9dcc6}
+.result .audio-box{background:#fff;margin-top:0}
+.result .btn{margin-top:11px}
+#downloadBtn{background:#e6eef4;border-color:#c3d7e4;color:#2f4760}
+#downloadBtn:hover{background:#dce9f1}
+#downloadBtn:disabled{background:#f2f4f5;border-color:#e6e5de;color:#a9b3bc}
+
+/* ---------- history ---------- */
+.hist-head{display:flex;align-items:center;justify-content:space-between;margin:16px 0 9px}
+.hist-head h3{font-size:13px;font-weight:700;color:var(--ink-soft);letter-spacing:-.01em}
+.hist-head span{font-size:11.5px;color:var(--ink-mute)}
+.hist-list{display:flex;flex-direction:column;gap:9px}
+.hist-item{border:1px solid var(--line);border-radius:13px;background:#fff;padding:11px 12px}
+.hist-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.hist-time{font-size:11px;color:var(--ink-mute);font-variant-numeric:tabular-nums}
+.hist-voice{font-size:11px;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:1px 7px;max-width:52%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hist-txt{font-size:12.5px;color:var(--ink-soft);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:8px}
+.hist-acts{display:flex;gap:8px;flex-wrap:wrap}
+.mini-btn{
+  border:1px solid var(--line-strong);background:#fff;border-radius:9px;
+  min-height:34px;padding:0 12px;font-size:12px;font-weight:600;color:var(--blue);cursor:pointer;
+  display:inline-flex;align-items:center;gap:5px;
+}
+.mini-btn:active{background:#f2f5f7}
+.mini-btn svg{width:13px;height:13px}
+.hist-item audio{width:100%;height:36px;display:block;margin-bottom:6px}
+
+/* ---------- toast ---------- */
+.toast{
+  position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));
+  transform:translate(-50%,14px);
+  max-width:min(92vw,420px);
+  background:#2f3d4b;color:#f8f7f3;font-size:13px;font-weight:600;line-height:1.45;
+  padding:11px 16px;border-radius:12px;box-shadow:0 16px 34px -18px rgba(20,30,40,.9);
+  opacity:0;pointer-events:none;transition:opacity .22s ease, transform .22s ease;z-index:60;
+  text-align:center;word-break:keep-all;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.err{background:#8f4a39}
+.toast.ok{background:#3d6353}
+
+/* ---------- spinner ---------- */
+.spin{
+  width:14px;height:14px;border-radius:50%;flex:0 0 auto;
+  border:2px solid rgba(255,255,255,.35);border-top-color:#fff;
+  animation:spin .8s linear infinite;
+}
+.btn-ghost .spin{border-color:rgba(61,90,117,.25);border-top-color:var(--blue)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(176,90,74,.45)}50%{box-shadow:0 0 0 9px rgba(176,90,74,0)}}
+@keyframes rise{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+/* ---------- switch ---------- */
+.switch{
+  display:inline-flex;align-items:center;gap:10px;cursor:pointer;
+  min-height:36px;-webkit-tap-highlight-color:transparent;
+}
+.switch input{position:absolute;opacity:0;width:0;height:0}
+.track{
+  width:44px;height:26px;border-radius:99px;background:#dcdad2;position:relative;
+  transition:background .2s ease;flex:0 0 auto;border:1px solid #d2d0c7;
+}
+.track::after{
+  content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;
+  background:#fff;box-shadow:0 1px 4px rgba(40,50,63,.28);transition:transform .2s ease;
+}
+.switch input:checked + .track{background:var(--blue-mid);border-color:#5f819a}
+.switch input:checked + .track::after{transform:translateX(18px)}
+.switch input:focus-visible + .track{box-shadow:0 0 0 3px rgba(109,143,168,.28)}
+.switch-txt{font-size:12.5px;color:var(--ink-soft);font-weight:600}
+.switch-txt small{display:block;font-size:11.5px;font-weight:500;color:var(--ink-mute);line-height:1.4}
+
+/* ---------- misc ---------- */
+.divider{height:1px;background:var(--line);margin:16px 0}
+.footer{
+  max-width:780px;margin:0 auto;
+  padding:4px max(16px,env(safe-area-inset-left)) calc(26px + env(safe-area-inset-bottom));
+  font-size:11.5px;color:#9aa4ad;line-height:1.7;text-align:center;word-break:keep-all;
+}
+.footer b{color:#7d8892;font-weight:600}
+.kbd{
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;
+  background:#f1f0ea;border:1px solid var(--line);border-radius:5px;padding:1px 5px;
+}
+details.guide{
+  border:1px solid var(--line);border-radius:12px;background:#fbfaf7;padding:0 13px;
+  margin-top:13px;
+}
+details.guide summary{
+  cursor:pointer;font-size:12.5px;font-weight:700;color:var(--ink-soft);
+  padding:11px 0;list-style:none;display:flex;align-items:center;gap:6px;
+}
+details.guide summary::-webkit-details-marker{display:none}
+details.guide summary::before{content:"＋";color:var(--blue-mid);font-weight:700}
+details.guide[open] summary::before{content:"−"}
+details.guide .g-body{font-size:12.5px;color:var(--ink-soft);line-height:1.7;padding:0 0 13px;word-break:keep-all}
+details.guide ol{margin:0;padding-left:18px}
+details.guide li{margin-bottom:6px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#f6f5f1" stroke-width="1.8" stroke-linecap="round">
+          <rect x="9" y="2.5" width="6" height="10" rx="3"/>
+          <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>
+        </svg>
+      </div>
+      <div class="brand-txt">
+        <b>Jenn Voice Studio</b>
+        <span>나만의 작은 목소리 스튜디오</span>
+      </div>
+    </div>
+    <div class="chip" id="modeChip"><span class="dot"></span><span id="modeChipTxt">데모 모드</span></div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <h1>내 목소리로, <em>내 대본</em>을 읽어보기</h1>
+    <p>샘플을 등록하고 대본을 넣으면 AI 음성이 만들어져요. 만든 음성은 MP3로 저장할 수 있어요.</p>
+  </section>
+
+  <nav class="stepnav" aria-label="단계 이동">
+    <button type="button" data-goto="sec1" class="on"><span class="n">1</span>샘플</button>
+    <button type="button" data-goto="sec2"><span class="n">2</span>대본</button>
+    <button type="button" data-goto="sec3"><span class="n">3</span>생성</button>
+  </nav>
+
+  <!-- ============ API KEY ============ -->
+  <section class="card" id="keycard">
+    <div class="card-head">
+      <div class="num key" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#8a6f45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M15.5 12v2.2"/>
+        </svg>
+      </div>
+      <div>
+        <h2>일레븐랩스 API 키 연결</h2>
+        <p>키를 넣으면 실제 내 목소리로 만들 수 있어요.</p>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="label" for="apiKeyInput">
+        API 키
+        <span class="hint">(sk_… 로 시작)</span>
+      </label>
+      <div class="input-row">
+        <input type="password" id="apiKeyInput" placeholder="sk_..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text" aria-describedby="keyHelp">
+        <button type="button" class="icon-btn" id="toggleKeyBtn" aria-label="API 키 보기">보기</button>
+      </div>
+      <p class="help" id="keyHelp">
+        키는 <b>이 브라우저에만</b> 저장되고 다른 곳으로 보내지 않아요. 일레븐랩스 로그인 → <b>Settings → API Keys</b>에서 만들 수 있어요.
+      </p>
+      <div class="btn-row tight" style="margin-top:11px">
+        <button type="button" class="btn btn-primary" id="saveKeyBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17.5 19.5 7"/></svg>
+          키 저장
+        </button>
+        <button type="button" class="btn btn-ghost" id="testKeyBtn">연결 확인</button>
+      </div>
+      <div class="link-row">
+        <button type="button" class="link-btn" id="clearKeyBtn">저장된 키 삭제</button>
+      </div>
+      <div class="status" id="keyStatus" role="status" aria-live="polite"></div>
+    </div>
+
+    <div class="divider"></div>
+
+    <label class="switch" for="demoToggle">
+      <input type="checkbox" id="demoToggle" checked>
+      <span class="track" aria-hidden="true"></span>
+      <span class="switch-txt">체험(데모) 모드
+        <small>키 없이도 화면과 흐름을 미리 연습해 볼 수 있어요. (미리보기는 기기 음성으로 재생)</small>
+      </span>
+    </label>
+
+    <details class="guide">
+      <summary>처음이라면 · 3분 안내</summary>
+      <div class="g-body">
+        <ol>
+          <li><b>elevenlabs.io</b>에서 계정을 만들고 API 키를 복사해 위에 붙여넣어요.</li>
+          <li><b>1단계</b>에서 30초~1분 정도의 또박또박한 목소리 샘플을 올리거나 바로 녹음해요.</li>
+          <li><b>2단계</b>에서 대본을 넣고, <b>3단계</b>에서 생성 → MP3 다운로드.</li>
+        </ol>
+        <p style="margin-top:8px;color:#8b97a4">※ 일레븐랩스 플랜에 따라 보이스 복제 가능 여부와 글자 수가 달라져요. 무료 플랜은 복제가 제한될 수 있어요.</p>
+        <p style="margin-top:6px;color:#8b97a4">※ 아이폰에서는 마이크 녹음과 앱처럼 쓰기(홈 화면 추가)를 <b>https 주소</b>로 열었을 때 가장 잘 동작해요. 파일을 그대로 열었다면 업로드와 음성 생성은 되지만, 마이크나 연결이 막히면 https로 열어 주세요.</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- ============ STEP 1 ============ -->
+  <section class="card" id="sec1">
+    <div class="card-head">
+      <div class="num" aria-hidden="true">1</div>
+      <div>
+        <h2>목소리 샘플 등록</h2>
+        <p>30초~1분, 조용한 곳에서 또박또박 말한 목소리가 좋아요.</p>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="label">샘플 파일 <span class="hint">mp3 · wav · m4a</span></div>
+      <div class="drop" id="dropZone" role="button" tabindex="0" aria-label="오디오 파일 선택">
+        <div class="drop-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#6d8fa8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 16V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/>
+          </svg>
+        </div>
+        <b>파일을 끌어다 놓거나 눌러서 선택</b>
+        <span>iPhone은 '파일' 앱의 음성 메모(m4a)도 그대로 올릴 수 있어요</span>
+      </div>
+      <input type="file" id="fileInput" accept="audio/*,.mp3,.wav,.m4a,.mp4,.aac,.ogg,.flac" class="sr-only" aria-label="오디오 파일 선택">
+      <div class="audio-box" id="sampleBox" style="display:none">
+        <audio id="sampleAudio" controls preload="metadata"></audio>
+        <div class="audio-meta">
+          <span class="pill" id="sampleName">-</span>
+          <span id="sampleDur"></span>
+          <span class="spacer"></span>
+          <button type="button" class="link-btn" id="clearSampleBtn">샘플 지우기</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="label">또는 바로 녹음 <span class="hint">최대 3분</span></div>
+      <div class="rec-row">
+        <button type="button" class="btn btn-record" id="recordBtn" style="flex:1 1 auto">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5.5" fill="currentColor" stroke="none"/></svg>
+          <span id="recordBtnTxt">녹음 시작</span>
+        </button>
+        <span class="rec-timer" id="recTimer">00:00</span>
+      </div>
+      <p class="rec-note" id="recNote">녹음은 이 기기 안에서만 이뤄지고, 등록할 때만 일레븐랩스로 전송돼요.</p>
+      <div class="status" id="recStatus" role="status" aria-live="polite"></div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="field">
+      <label class="label" for="voiceName">목소리 이름</label>
+      <input type="text" id="voiceName" value="jenn_custom" maxlength="40" placeholder="예: jenn_custom" autocomplete="off" spellcheck="false">
+      <p class="help">일레븐랩스 계정에 이 이름으로 저장돼요. 나중에 알아보기 쉽게 지어 주세요.</p>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" id="registerBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+        이 샘플로 목소리 등록
+      </button>
+      <button type="button" class="btn btn-ghost" id="loadVoicesBtn">등록된 목소리 불러오기</button>
+    </div>
+    <div class="status" id="registerStatus" role="status" aria-live="polite"></div>
+
+    <div class="hist-head" style="margin-top:16px">
+      <h3>내 목소리 목록</h3>
+      <span id="voiceCount">0개</span>
+    </div>
+    <div class="voice-list" id="voiceList">
+      <div class="empty">아직 불러온 목소리가 없어요.<br>'등록된 목소리 불러오기'를 눌러 주세요.</div>
+    </div>
+  </section>
+
+  <!-- ============ STEP 2 ============ -->
+  <section class="card" id="sec2">
+    <div class="card-head">
+      <div class="num" aria-hidden="true">2</div>
+      <div>
+        <h2>대본 입력 &amp; 톤 조절</h2>
+        <p>목소리를 고르고, 읽을 글과 말투를 정해요.</p>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="label" for="voiceSelect">목소리 선택</label>
+      <select id="voiceSelect" aria-describedby="voiceHint">
+        <option value="">— 먼저 1단계에서 목소리를 불러오거나 등록해 주세요 —</option>
+      </select>
+      <p class="help" id="voiceHint">1단계에서 불러온 목소리가 여기에 나타나요.</p>
+    </div>
+
+    <div class="field">
+      <div class="label">
+        <label for="script" style="margin:0">대본</label>
+        <span class="hint">한국어·영어 모두 가능</span>
+      </div>
+      <textarea id="script" placeholder="여기에 읽을 글을 붙여넣으세요.&#10;예) 안녕하세요, 오늘도 평온한 하루 보내세요." maxlength="8000"></textarea>
+      <div class="audio-meta" style="margin-top:7px">
+        <span id="charCount" style="font-variant-numeric:tabular-nums;font-size:11.5px;color:#8b97a4">0 / 5,000자</span>
+        <span class="spacer"></span>
+        <button type="button" class="link-btn" id="sampleScriptBtn">예시 대본 넣기</button>
+      </div>
+      <p class="help">문장 사이에 쉼표를 넣으면 조금 더 자연스럽게 읽어요. 5,000자가 넘으면 나눠서 만들어 주세요.</p>
+    </div>
+
+    <div class="field">
+      <label class="label" for="model">모델</label>
+      <select id="model">
+        <option value="eleven_multilingual_v2">Multilingual v2 · 가장 자연스러움 (추천)</option>
+        <option value="eleven_turbo_v2_5">Turbo v2.5 · 빠르고 가벼움</option>
+        <option value="eleven_flash_v2_5">Flash v2.5 · 가장 빠름 (짧은 문구용)</option>
+      </select>
+      <p class="help">한국어는 <b>Multilingual v2</b>가 가장 안정적이에요. 속도가 중요하면 Turbo, 아주 짧은 문구는 Flash도 괜찮아요.</p>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="slider-field">
+      <div class="slider-top">
+        <label class="label" for="speed">말 속도
+          <span class="tool" title="1.0이 원래 속도예요. 0.9는 조금 차분하게, 1.1은 조금 빠르게 들려요.">i</span>
+        </label>
+        <span class="val" id="speedVal">1.00</span>
+      </div>
+      <input type="range" id="speed" min="0.75" max="1.25" step="0.05" value="1">
+      <div class="scale"><span>0.75 느리게</span><span>1.0</span><span>1.25 빠르게</span></div>
+    </div>
+
+    <div class="slider-field">
+      <div class="slider-top">
+        <label class="label" for="stability">안정성 (Stability)
+          <span class="tool" title="높이면 감정 기복 없이 일정하게 읽어요. 낮추면 표정이 살아나지만 흔들릴 수 있어요.">i</span>
+        </label>
+        <span class="val" id="stabilityVal">0.50</span>
+      </div>
+      <input type="range" id="stability" min="0" max="1" step="0.05" value="0.5">
+      <div class="scale"><span>0 · 표정 많음</span><span>0.5 · 균형</span><span>1 · 아주 일정</span></div>
+      <p class="help">내레이션·오디오북은 <b>0.5~0.65</b>가 듣기 편해요. 감정 연기가 필요하면 낮춰 보세요.</p>
+    </div>
+
+    <div class="slider-field">
+      <div class="slider-top">
+        <label class="label" for="similarity">유사도 (Similarity)
+          <span class="tool" title="내 샘플 목소리를 얼마나 닮게 할지 정해요. 너무 높으면 원본 녹음의 잡음까지 따라할 수 있어요.">i</span>
+        </label>
+        <span class="val" id="similarityVal">0.75</span>
+      </div>
+      <input type="range" id="similarity" min="0" max="1" step="0.05" value="0.75">
+      <div class="scale"><span>0 · 느슨함</span><span>0.75 · 추천</span><span>1 · 최대한 닮게</span></div>
+      <p class="help">내 목소리를 닮게 하려면 <b>0.7~0.8</b>을 추천해요. 0.9 이상은 잡음이 함께 들릴 수 있어요.</p>
+    </div>
+  </section>
+
+  <!-- ============ STEP 3 ============ -->
+  <section class="card" id="sec3">
+    <div class="card-head">
+      <div class="num" aria-hidden="true">3</div>
+      <div>
+        <h2>음성 생성 &amp; MP3 저장</h2>
+        <p>만들어진 음성은 바로 듣고 내려받을 수 있어요.</p>
+      </div>
+    </div>
+
+    <button type="button" class="btn btn-primary btn-wide" id="generateBtn" style="min-height:52px">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 12v-1.5M8 12V8.5M12 12V5.5M16 12V8.5M20 12v-1.5"/>
+        <path d="M4 16.5v.5M8 17.5v1M12 18.5v-1M16 17.5v1M20 16.5v.5"/>
+      </svg>
+      <span id="generateBtnTxt">음성 만들기</span>
+    </button>
+    <div class="status" id="genStatus" role="status" aria-live="polite"></div>
+
+    <div class="result" id="resultCard">
+      <div class="result-top">
+        <b id="resultTitle">방금 만든 음성</b>
+        <span class="badge" id="resultBadge">완성</span>
+      </div>
+      <div class="audio-box">
+        <audio id="resultAudio" controls preload="metadata"></audio>
+        <div class="audio-meta">
+          <span class="pill" id="resultMeta">-</span>
+          <span class="spacer"></span>
+          <button type="button" class="link-btn" id="resultReplayDemo" style="display:none">다시 듣기</button>
+        </div>
+      </div>
+      <button type="button" class="btn btn-soft btn-wide" id="downloadBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 18.5h15"/>
+        </svg>
+        MP3 다운로드
+      </button>
+    </div>
+
+    <div class="hist-head">
+      <h3>이번 세션 기록</h3>
+      <span id="histCount">0개</span>
+    </div>
+    <div class="hist-list" id="histList">
+      <div class="empty" id="histEmpty">아직 만든 음성이 없어요.</div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <b>Jenn Voice Studio</b> · 개인용 미니 도구<br>
+  녹음·업로드한 샘플과 대본은 음성을 만들기 위해 일레븐랩스로 전송돼요. API 키는 이 브라우저에만 저장됩니다.
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------------- constants ---------------- */
+  var LS_KEY = "jvs_api_key";
+  var LS_PREFS = "jvs_prefs";
+  var API = "https://api.elevenlabs.io";
+  var MAX_CHARS = 5000;
+  var MAX_REC_SEC = 180;
+
+  var DEMO_VOICES = [
+    { voice_id: "demo-jenn", name: "jenn_custom (데모)", category: "cloned", labels: { accent: "korean", description: "데모용 목소리" } },
+    { voice_id: "demo-soft", name: "포근한 나레이션 (데모)", category: "premade", labels: { description: "데모용 목소리" } }
+  ];
+
+  var SAMPLE_SCRIPTS = [
+    "안녕하세요. 오늘 하루는 어떠셨나요? 잠시 창밖을 바라보며, 천천히 숨을 골라 보세요.",
+    "가을이 깊어지면 마음도 조금씩 가라앉습니다. 그래서 오늘은 따뜻한 차 한 잔을 준비했어요.",
+    "이 영상은 잠들기 전, 마음을 편안하게 하기 위한 이야기입니다. 불을 조금 낮추고 편안히 누워 주세요."
+  ];
+
+  /* ---------------- dom ---------------- */
+  function $(id) { return document.getElementById(id); }
+
+  var el = {
+    modeChip: $("modeChip"), modeChipTxt: $("modeChipTxt"),
+    apiKeyInput: $("apiKeyInput"), toggleKeyBtn: $("toggleKeyBtn"),
+    saveKeyBtn: $("saveKeyBtn"), testKeyBtn: $("testKeyBtn"), clearKeyBtn: $("clearKeyBtn"),
+    keyStatus: $("keyStatus"), demoToggle: $("demoToggle"),
+
+    dropZone: $("dropZone"), fileInput: $("fileInput"),
+    sampleBox: $("sampleBox"), sampleAudio: $("sampleAudio"),
+    sampleName: $("sampleName"), sampleDur: $("sampleDur"), clearSampleBtn: $("clearSampleBtn"),
+
+    recordBtn: $("recordBtn"), recordBtnTxt: $("recordBtnTxt"), recTimer: $("recTimer"),
+    recNote: $("recNote"), recStatus: $("recStatus"),
+
+    voiceName: $("voiceName"), registerBtn: $("registerBtn"), loadVoicesBtn: $("loadVoicesBtn"),
+    registerStatus: $("registerStatus"), voiceList: $("voiceList"), voiceCount: $("voiceCount"),
+
+    voiceSelect: $("voiceSelect"), voiceHint: $("voiceHint"),
+    script: $("script"), charCount: $("charCount"), sampleScriptBtn: $("sampleScriptBtn"),
+    model: $("model"),
+    speed: $("speed"), speedVal: $("speedVal"),
+    stability: $("stability"), stabilityVal: $("stabilityVal"),
+    similarity: $("similarity"), similarityVal: $("similarityVal"),
+
+    generateBtn: $("generateBtn"), generateBtnTxt: $("generateBtnTxt"), genStatus: $("genStatus"),
+    resultCard: $("resultCard"), resultTitle: $("resultTitle"), resultBadge: $("resultBadge"),
+    resultAudio: $("resultAudio"), resultMeta: $("resultMeta"),
+    resultReplayDemo: $("resultReplayDemo"), downloadBtn: $("downloadBtn"),
+
+    histList: $("histList"), histEmpty: $("histEmpty"), histCount: $("histCount"),
+    toast: $("toast")
+  };
+
+  /* ---------------- state ---------------- */
+  var state = {
+    apiKey: "",
+    demo: true,
+    voices: [],
+    selectedVoiceId: "",
+    sample: null,        // {blob, url, name, dur}
+    rec: { mr: null, chunks: [], stream: null, t0: 0, timer: null, url: null },
+    busy: false,
+    history: [],
+    lastResult: null,
+    demoUtterance: null
+  };
+
+  /* ---------------- utils ---------------- */
+  function loadPrefs() {
+    try { return JSON.parse(localStorage.getItem(LS_PREFS) || "{}"); } catch (e) { return {}; }
+  }
+  function savePrefs() {
+    try {
+      localStorage.setItem(LS_PREFS, JSON.stringify({
+        model: el.model.value,
+        speed: el.speed.value,
+        stability: el.stability.value,
+        similarity: el.similarity.value,
+        voiceName: el.voiceName.value,
+        demo: state.demo
+      }));
+    } catch (e) { /* storage full or blocked */ }
+  }
+
+  var toastTimer = null;
+  function toast(msg, kind) {
+    el.toast.textContent = msg;
+    el.toast.className = "toast show" + (kind ? " " + kind : "");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.toast.className = "toast"; }, 2600);
+  }
+
+  function setStatus(node, kind, msg) {
+    if (!node) return;
+    if (!msg) { node.className = "status"; node.textContent = ""; return; }
+    node.className = "status show " + kind;
+    node.innerHTML = '<span class="st-ico">' + (kind === "ok" ? "✓" : kind === "err" ? "!" : kind === "warn" ? "△" : "·") + '</span><span></span>';
+    node.lastChild.textContent = msg;
+  }
+
+  function fmtTime(sec) {
+    if (!isFinite(sec) || sec < 0) return "--:--";
+    var s = Math.round(sec);
+    return ("0" + Math.floor(s / 60)).slice(-2) + ":" + ("0" + (s % 60)).slice(-2);
+  }
+  function fmtClock(d) {
+    var h = d.getHours(), m = d.getMinutes();
+    return (h < 10 ? "0" + h : h) + ":" + (m < 10 ? "0" + m : m);
+  }
+  function fmtStamp(d) {
+    function p(n) { return (n < 10 ? "0" + n : "" + n); }
+    return "" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "_" + p(d.getHours()) + p(d.getMinutes());
+  }
+  function fmtBytes(n) {
+    if (n < 1024) return n + " B";
+    if (n < 1024 * 1024) return (n / 1024).toFixed(0) + " KB";
+    return (n / 1024 / 1024).toFixed(1) + " MB";
+  }
+  function safeName(s) {
+    return String(s || "voice").replace(/[\\/:*?"<>|]+/g, "").replace(/\s+/g, "_").slice(0, 40) || "voice";
+  }
+
+  /* ---------------- api ---------------- */
+  function ApiError(message, status) {
+    this.name = "ApiError";
+    this.message = message;
+    this.status = status || 0;
+  }
+  ApiError.prototype = Object.create(Error.prototype);
+
+  async function apiFetch(path, options) {
+    var opts = options || {};
+    var headers = Object.assign({ "xi-api-key": state.apiKey }, opts.headers || {});
+    var res;
+    try {
+      res = await fetch(API + path, Object.assign({}, opts, { headers: headers }));
+    } catch (e) {
+      throw new ApiError("네트워크에 연결하지 못했어요. 인터넷 연결이나 브라우저 차단(CORS) 여부를 확인해 주세요.", 0);
+    }
+    if (!res.ok) {
+      var detail = "";
+      try {
+        var j = await res.json();
+        detail = (j && j.detail && (j.detail.message || j.detail.status || JSON.stringify(j.detail))) || (j && j.message) || "";
+      } catch (e2) {
+        try { detail = await res.text(); } catch (e3) { detail = ""; }
+      }
+      detail = String(detail || "").slice(0, 160);
+      var msg;
+      if (res.status === 401) msg = "API 키가 올바르지 않아요. 다시 확인해 주세요.";
+      else if (res.status === 403) msg = "이 플랜에서는 사용할 수 없는 기능이에요. 일레븐랩스 플랜을 확인해 주세요.";
+      else if (res.status === 422) msg = "요청 내용을 확인해 주세요. " + detail;
+      else if (res.status === 429) msg = "요청이 너무 많거나 글자 수 한도를 넘었어요. 잠시 후 다시 시도해 주세요.";
+      else if (res.status >= 500) msg = "일레븐랩스 서버에 문제가 생겼어요. 잠시 후 다시 시도해 주세요.";
+      else msg = "요청에 실패했어요 (" + res.status + "). " + detail;
+      throw new ApiError(msg.trim(), res.status);
+    }
+    return res;
+  }
+
+  /* ---------------- mode chip ---------------- */
+  function paintMode() {
+    if (state.demo) {
+      el.modeChip.className = "chip demo";
+      el.modeChipTxt.textContent = "데모 모드";
+    } else if (state.apiKey) {
+      el.modeChip.className = "chip live";
+      el.modeChipTxt.textContent = "실제 생성 모드";
+    } else {
+      el.modeChip.className = "chip";
+      el.modeChipTxt.textContent = "키 없음";
+    }
+    el.demoToggle.checked = state.demo;
+  }
+
+  /* ---------------- voices ---------------- */
+  function renderVoices() {
+    var list = state.voices.slice();
+    if (state.demo && !list.length) list = DEMO_VOICES.slice();
+
+    el.voiceCount.textContent = list.length + "개";
+    el.voiceList.innerHTML = "";
+
+    if (!list.length) {
+      var empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = "아직 불러온 목소리가 없어요. '등록된 목소리 불러오기'를 눌러 주세요.";
+      el.voiceList.appendChild(empty);
+    } else {
+      list.forEach(function (v) {
+        var row = document.createElement("div");
+        row.className = "voice-item" + (v.voice_id === state.selectedVoiceId ? " sel" : "");
+
+        var ico = document.createElement("div");
+        ico.className = "v-ico";
+        ico.textContent = (v.name || "?").trim().charAt(0).toUpperCase();
+
+        var main = document.createElement("div");
+        main.className = "v-main";
+        var b = document.createElement("b");
+        b.textContent = v.name || "이름 없음";
+        var s = document.createElement("span");
+        var lab = v.labels || {};
+        s.textContent = [v.category === "cloned" ? "복제된 목소리" : (v.category || "기본 목소리"),
+                         lab.accent ? "억양 " + lab.accent : "",
+                         v.demo ? "데모" : ""].filter(Boolean).join(" · ");
+        main.appendChild(b); main.appendChild(s);
+
+        var act = document.createElement("button");
+        act.type = "button";
+        act.className = "v-act";
+        act.textContent = v.voice_id === state.selectedVoiceId ? "선택됨" : "선택";
+        act.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          selectVoice(v.voice_id);
+        });
+
+        row.addEventListener("click", function () { selectVoice(v.voice_id); });
+        row.appendChild(ico); row.appendChild(main); row.appendChild(act);
+        el.voiceList.appendChild(row);
+      });
+    }
+
+    renderVoiceSelect(list);
+  }
+
+  function renderVoiceSelect(list) {
+    var src = (list || state.voices).slice();
+    if (state.demo && !src.length) src = DEMO_VOICES.slice();
+
+    var current = state.selectedVoiceId;
+    el.voiceSelect.innerHTML = "";
+    if (!src.length) {
+      var o0 = document.createElement("option");
+      o0.value = "";
+      o0.textContent = "— 먼저 1단계에서 목소리를 불러오거나 등록해 주세요 —";
+      el.voiceSelect.appendChild(o0);
+      return;
+    }
+    src.forEach(function (v) {
+      var o = document.createElement("option");
+      o.value = v.voice_id;
+      o.textContent = v.name + (v.category === "cloned" ? "" : " · " + (v.category || "기본"));
+      if (v.voice_id === current) o.selected = true;
+      el.voiceSelect.appendChild(o);
+    });
+    if (!current && src[0]) selectVoice(src[0].voice_id, true);
+  }
+
+  function selectVoice(id, silent) {
+    state.selectedVoiceId = id;
+    el.voiceSelect.value = id;
+    var list = state.voices.length ? state.voices : (state.demo ? DEMO_VOICES : []);
+    var v = list.filter(function (x) { return x.voice_id === id; })[0];
+    if (v) el.voiceHint.textContent = "지금 선택된 목소리: " + v.name;
+    renderVoices();
+    if (!silent) toast("목소리를 선택했어요: " + (v ? v.name : id), "ok");
+  }
+
+  async function loadVoices() {
+    if (state.demo && !state.apiKey) {
+      state.voices = [];
+      renderVoices();
+      setStatus(el.registerStatus, "info", "데모 목소리 2개를 불러왔어요. 실제 목소리 목록은 키를 연결하면 보여요.");
+      return;
+    }
+    if (!state.apiKey) {
+      setStatus(el.registerStatus, "warn", "먼저 API 키를 저장해 주세요.");
+      return;
+    }
+    el.loadVoicesBtn.disabled = true;
+    var html = el.loadVoicesBtn.innerHTML;
+    el.loadVoicesBtn.innerHTML = '<span class="spin"></span>불러오는 중';
+    try {
+      var res = await apiFetch("/v1/voices", { method: "GET" });
+      var data = await res.json();
+      state.voices = (data.voices || []).map(function (v) {
+        return { voice_id: v.voice_id, name: v.name, category: v.category, labels: v.labels || {} };
+      });
+      if (state.voices.length && !state.selectedVoiceId) state.selectedVoiceId = state.voices[0].voice_id;
+      renderVoices();
+      setStatus(el.registerStatus, "ok", "목소리 " + state.voices.length + "개를 불러왔어요.");
+    } catch (e) {
+      setStatus(el.registerStatus, "err", e.message || "목소리를 불러오지 못했어요.");
+    } finally {
+      el.loadVoicesBtn.disabled = false;
+      el.loadVoicesBtn.innerHTML = html;
+    }
+  }
+
+  /* ---------------- key ---------------- */
+  function saveKey() {
+    var k = el.apiKeyInput.value.trim();
+    if (!k) {
+      if (state.demo) { setStatus(el.keyStatus, "info", "키 없이 데모 모드로 연습할 수 있어요."); return; }
+      setStatus(el.keyStatus, "warn", "API 키를 입력해 주세요.");
+      return;
+    }
+    if (k.length < 20) {
+      setStatus(el.keyStatus, "warn", "키가 너무 짧아 보여요. sk_로 시작하는 전체 키를 붙여넣어 주세요.");
+      return;
+    }
+    state.apiKey = k;
+    try { localStorage.setItem(LS_KEY, k); } catch (e) {
+      setStatus(el.keyStatus, "warn", "브라우저 저장이 막혀 있어요. 이번 방문 동안만 키를 사용할 수 있어요.");
+      return;
+    }
+    state.demo = false;
+    el.demoToggle.checked = false;
+    paintMode();
+    savePrefs();
+    setStatus(el.keyStatus, "ok", "키를 이 브라우저에 저장했어요. '연결 확인'으로 한 번 점검해 보세요.");
+    toast("API 키를 저장했어요", "ok");
+    loadVoices();
+  }
+
+  async function testKey() {
+    var k = (el.apiKeyInput.value.trim() || state.apiKey);
+    if (!k) { setStatus(el.keyStatus, "warn", "먼저 API 키를 입력하고 저장해 주세요."); return; }
+    state.apiKey = k;
+    el.testKeyBtn.disabled = true;
+    var html = el.testKeyBtn.innerHTML;
+    el.testKeyBtn.innerHTML = '<span class="spin"></span>확인 중';
+    try {
+      var res = await apiFetch("/v1/user/subscription", { method: "GET" });
+      var sub = await res.json();
+      var used = sub.character_count || 0, limit = sub.character_limit || 0;
+      var left = Math.max(0, limit - used);
+      setStatus(el.keyStatus, "ok",
+        "연결됐어요 · " + (sub.tier || "플랜 정보 없음") + " · 이번 달 남은 글자 " + left.toLocaleString() + "자" +
+        (limit ? " / " + limit.toLocaleString() : ""));
+      state.demo = false;
+      el.demoToggle.checked = false;
+      paintMode();
+      toast("연결 확인 완료", "ok");
+      if (!state.voices.length) loadVoices();
+    } catch (e) {
+      // fallback: some keys cannot read subscription; try voices
+      try {
+        await apiFetch("/v1/voices", { method: "GET" });
+        setStatus(el.keyStatus, "ok", "키가 작동해요 (목소리 목록에 접근됨).");
+        state.demo = false; el.demoToggle.checked = false; paintMode();
+      } catch (e2) {
+        setStatus(el.keyStatus, "err", e.message || e2.message || "연결에 실패했어요.");
+      }
+    } finally {
+      el.testKeyBtn.disabled = false;
+      el.testKeyBtn.innerHTML = html;
+    }
+  }
+
+  function clearKey() {
+    state.apiKey = "";
+    el.apiKeyInput.value = "";
+    try { localStorage.removeItem(LS_KEY); } catch (e) {}
+    state.demo = true; el.demoToggle.checked = true;
+    state.voices = []; state.selectedVoiceId = "";
+    paintMode(); renderVoices(); savePrefs();
+    setStatus(el.keyStatus, "info", "저장된 키를 지웠어요. 데모 모드로 돌아갑니다.");
+    toast("키를 삭제했어요");
+  }
+
+  /* ---------------- sample ---------------- */
+  function setSample(blob, name) {
+    if (state.sample && state.sample.url) URL.revokeObjectURL(state.sample.url);
+    var url = URL.createObjectURL(blob);
+    state.sample = { blob: blob, url: url, name: name, dur: 0 };
+
+    el.sampleAudio.src = url;
+    el.sampleAudio.load();
+    el.sampleBox.style.display = "block";
+    el.sampleName.textContent = name;
+    el.sampleDur.textContent = fmtBytes(blob.size) + (blob.type ? " · " + blob.type : "");
+
+    el.sampleAudio.addEventListener("loadedmetadata", function once() {
+      el.sampleAudio.removeEventListener("loadedmetadata", once);
+      var d = el.sampleAudio.duration;
+      if (isFinite(d) && d > 0) {
+        state.sample.dur = d;
+        el.sampleDur.textContent = fmtTime(d) + " · " + fmtBytes(blob.size);
+        if (d < 12) setStatus(el.recStatus, "warn", "샘플이 " + Math.round(d) + "초로 짧아요. 30초 이상이면 목소리를 더 잘 따라해요.");
+      }
+    });
+  }
+
+  function clearSample() {
+    if (state.sample && state.sample.url) URL.revokeObjectURL(state.sample.url);
+    state.sample = null;
+    el.sampleAudio.removeAttribute("src");
+    el.sampleAudio.load();
+    el.sampleBox.style.display = "none";
+    setStatus(el.recStatus, "", "");
+  }
+
+  function handleFile(file) {
+    if (!file) return;
+    var okType = /^audio\//.test(file.type) || /\.(mp3|wav|m4a|mp4|aac|ogg|flac|webm)$/i.test(file.name);
+    if (!okType) { setStatus(el.recStatus, "err", "오디오 파일이 아니에요. mp3·wav·m4a 파일을 골라 주세요."); return; }
+    if (file.size > 25 * 1024 * 1024) { setStatus(el.recStatus, "err", "파일이 너무 커요(25MB 초과). 3분 이내 샘플을 권해요."); return; }
+    setSample(file, file.name);
+    setStatus(el.recStatus, "ok", "샘플을 불러왔어요. 아래에서 들어보고 등록해 주세요.");
+  }
+
+  /* ------------- recording ------------- */
+  function pickMime() {
+    if (!("MediaRecorder" in window)) return "";
+    var cands = ["audio/mp4;codecs=mp4a.40.2", "audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus"];
+    for (var i = 0; i < cands.length; i++) {
+      try { if (MediaRecorder.isTypeSupported(cands[i])) return cands[i]; } catch (e) {}
+    }
+    return "";
+  }
+
+  async function startRecording() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setStatus(el.recStatus, "err", "이 브라우저에서는 녹음 기능을 쓸 수 없어요. 파일 업로드를 이용해 주세요.");
+      return;
+    }
+    if (!("MediaRecorder" in window)) {
+      setStatus(el.recStatus, "err", "이 브라우저는 녹음을 지원하지 않아요. 파일 업로드를 이용해 주세요.");
+      return;
+    }
+    try {
+      var stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+      });
+      var mime = pickMime();
+      var mr;
+      try { mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream); }
+      catch (e) { mr = new MediaRecorder(stream); }
+
+      state.rec.stream = stream;
+      state.rec.chunks = [];
+      state.rec.mr = mr;
+
+      mr.addEventListener("dataavailable", function (ev) {
+        if (ev.data && ev.data.size) state.rec.chunks.push(ev.data);
+      });
+      mr.addEventListener("stop", function () {
+        var type = mr.mimeType || mime || "audio/mp4";
+        var blob = new Blob(state.rec.chunks, { type: type });
+        var ext = /mp4|m4a|aac/.test(type) ? "m4a" : /ogg/.test(type) ? "ogg" : /wav/.test(type) ? "wav" : "webm";
+        if (blob.size < 2000) {
+          setStatus(el.recStatus, "warn", "녹음이 너무 짧았어요. 다시 시도해 주세요.");
+        } else {
+          setSample(blob, "jenn_record_" + fmtStamp(new Date()) + "." + ext);
+          setStatus(el.recStatus, "ok", "녹음을 마쳤어요. 아래에서 들어보고 등록해 주세요.");
+        }
+        stopTracks();
+        resetRecUi();
+      });
+
+      mr.start(250);
+      state.rec.t0 = Date.now();
+      el.recordBtn.classList.add("rec");
+      el.recordBtnTxt.textContent = "녹음 중지";
+      el.recTimer.classList.add("live");
+      el.recNote.textContent = "조용한 곳에서 또박또박, 평소 말투로 30초 이상 읽어 주세요.";
+      setStatus(el.recStatus, "info", "녹음 중이에요. 마이크 권한을 허용해 주세요.");
+
+      state.rec.timer = setInterval(function () {
+        var s = (Date.now() - state.rec.t0) / 1000;
+        el.recTimer.textContent = fmtTime(s);
+        if (s >= MAX_REC_SEC) stopRecording();
+      }, 200);
+
+      el.recTimer.textContent = "00:00";
+    } catch (e) {
+      var m = "마이크를 열 수 없어요.";
+      if (e && (e.name === "NotAllowedError" || e.name === "SecurityError")) {
+        m = "마이크 권한이 막혀 있어요. Safari 설정에서 마이크를 허용하거나, 파일 업로드를 이용해 주세요.";
+      } else if (e && e.name === "NotFoundError") {
+        m = "마이크를 찾지 못했어요. 파일 업로드를 이용해 주세요.";
+      } else if (e && e.message) {
+        m = "마이크를 열 수 없어요: " + e.message;
+      }
+      setStatus(el.recStatus, "err", m);
+    }
+  }
+
+  function stopRecording() {
+    if (state.rec.timer) { clearInterval(state.rec.timer); state.rec.timer = null; }
+    if (state.rec.mr && state.rec.mr.state !== "inactive") {
+      try { state.rec.mr.stop(); } catch (e) {}
+    }
+  }
+
+  function stopTracks() {
+    if (state.rec.stream) {
+      state.rec.stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
+      state.rec.stream = null;
+    }
+  }
+
+  function resetRecUi() {
+    el.recordBtn.classList.remove("rec");
+    el.recordBtnTxt.textContent = "녹음 시작";
+    el.recTimer.classList.remove("live");
+    el.recNote.textContent = "녹음은 이 기기 안에서만 이뤄지고, 등록할 때만 일레븐랩스로 전송돼요.";
+  }
+
+  /* --------- convert to wav for upload --------- */
+  function decodeAudio(blob) {
+    return new Promise(function (resolve, reject) {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) { reject(new Error("no audio context")); return; }
+      var ctx = new Ctx();
+      var fr = new FileReader();
+      fr.onload = function () {
+        ctx.decodeAudioData(fr.result,
+          function (buf) { resolve({ buffer: buf, ctx: ctx }); },
+          function (err) { try { ctx.close(); } catch (e) {} reject(err || new Error("decode failed")); });
+      };
+      fr.onerror = function () { reject(new Error("read failed")); };
+      fr.readAsArrayBuffer(blob);
+    });
+  }
+
+  function encodeWav(buffer) {
+    var chs = buffer.numberOfChannels;
+    var len = buffer.length;
+    var sr = buffer.sampleRate;
+    var mono = new Float32Array(len);
+    for (var c = 0; c < chs; c++) {
+      var d = buffer.getChannelData(c);
+      for (var i = 0; i < len; i++) mono[i] += d[i] / chs;
+    }
+    var ab = new ArrayBuffer(44 + len * 2);
+    var view = new DataView(ab);
+    function str(off, s) { for (var i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); }
+    str(0, "RIFF"); view.setUint32(4, 36 + len * 2, true); str(8, "WAVE");
+    str(12, "fmt "); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+    view.setUint32(24, sr, true); view.setUint32(28, sr * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+    str(36, "data"); view.setUint32(40, len * 2, true);
+    var off = 44;
+    for (var k = 0; k < len; k++) {
+      var s = Math.max(-1, Math.min(1, mono[k]));
+      view.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+      off += 2;
+    }
+    return new Blob([ab], { type: "audio/wav" });
+  }
+
+  async function prepareUpload(sample) {
+    var type = (sample.blob.type || "").toLowerCase();
+    var name = sample.name || "sample";
+    var nativeOk = /mpeg|mp3|wav|x-wav|mp4|m4a|aac|flac|ogg/.test(type) || /\.(mp3|wav|m4a|mp4|aac|flac|ogg)$/i.test(name);
+    if (nativeOk) return { blob: sample.blob, filename: name };
+
+    try {
+      var decoded = await decodeAudio(sample.blob);
+      var wav = encodeWav(decoded.buffer);
+      try { decoded.ctx.close(); } catch (e) {}
+      return { blob: wav, filename: name.replace(/\.[^.]+$/, "") + ".wav" };
+    } catch (e) {
+      return { blob: sample.blob, filename: name };
+    }
+  }
+
+  /* ---------------- register voice ---------------- */
+  async function registerVoice() {
+    var name = (el.voiceName.value || "").trim();
+    if (!name) { setStatus(el.registerStatus, "warn", "목소리 이름을 먼저 적어 주세요."); return; }
+    if (!state.sample) { setStatus(el.registerStatus, "warn", "먼저 샘플 파일을 올리거나 녹음해 주세요."); return; }
+
+    if (state.demo && !state.apiKey) {
+      // demo: pretend
+      var demoVoice = { voice_id: "demo-" + Date.now(), name: name + " (데모)", category: "cloned", labels: { demo: true }, demo: true };
+      state.voices = state.voices.filter(function (v) { return v.voice_id.indexOf("demo-") !== 0; }).concat([demoVoice]);
+      state.selectedVoiceId = demoVoice.voice_id;
+      renderVoices();
+      setStatus(el.registerStatus, "info", "데모 모드예요. 실제 등록 없이 목록에만 추가했어요. 키를 연결하면 진짜 목소리로 등록돼요.");
+      toast("데모로 목소리를 추가했어요");
+      return;
+    }
+    if (!state.apiKey) { setStatus(el.registerStatus, "warn", "API 키를 먼저 저장해 주세요."); return; }
+
+    el.registerBtn.disabled = true;
+    var html = el.registerBtn.innerHTML;
+    el.registerBtn.innerHTML = '<span class="spin"></span>등록 중';
+    setStatus(el.registerStatus, "info", "목소리를 등록하고 있어요. 잠시만 기다려 주세요.");
+    try {
+      var up = await prepareUpload(state.sample);
+      var fd = new FormData();
+      fd.append("name", name);
+      fd.append("files", up.blob, up.filename);
+      fd.append("remove_background_noise", "true");
+      fd.append("description", "Jenn Voice Studio");
+
+      var res = await apiFetch("/v1/voices/add", { method: "POST", body: fd });
+      var data = await res.json();
+      var vid = data.voice_id || "";
+      await loadVoices();
+      if (vid) { state.selectedVoiceId = vid; renderVoices(); }
+      setStatus(el.registerStatus, "ok", "목소리 '" + name + "'를 등록했어요. 이제 2단계에서 이 목소리를 골라 주세요.");
+      toast("목소리 등록 완료", "ok");
+    } catch (e) {
+      setStatus(el.registerStatus, "err", e.message || "등록에 실패했어요.");
+    } finally {
+      el.registerBtn.disabled = false;
+      el.registerBtn.innerHTML = html;
+    }
+  }
+
+  /* ---------------- sliders ---------------- */
+  function paintSlider(input, valueEl, digits) {
+    var min = parseFloat(input.min), max = parseFloat(input.max), v = parseFloat(input.value);
+    var pct = ((v - min) / (max - min)) * 100;
+    input.style.setProperty("--fill", pct + "%");
+    if (valueEl) valueEl.textContent = digits === 2 ? v.toFixed(2) : v.toFixed(2);
+    return v;
+  }
+
+  function paintAllSliders() {
+    paintSlider(el.speed, el.speedVal, 2);
+    paintSlider(el.stability, el.stabilityVal, 2);
+    paintSlider(el.similarity, el.similarityVal, 2);
+  }
+
+  /* ---------------- chars ---------------- */
+  function updateChars() {
+    var n = el.script.value.length;
+    el.charCount.textContent = n.toLocaleString() + " / " + MAX_CHARS.toLocaleString() + "자";
+    el.charCount.style.color = n > MAX_CHARS ? "#a4553f" : "#8b97a4";
+  }
+
+  /* ---------------- demo speech ---------------- */
+  function pickKoVoice() {
+    if (!("speechSynthesis" in window)) return null;
+    var vs = window.speechSynthesis.getVoices() || [];
+    return vs.filter(function (v) { return /^ko/i.test(v.lang); })[0] || vs[0] || null;
+  }
+
+  function speakDemo(text, speed, onEnd) {
+    if (!("speechSynthesis" in window)) {
+      toast("이 브라우저는 데모 재생을 지원하지 않아요", "err");
+      return null;
+    }
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+    var u = new SpeechSynthesisUtterance(String(text).slice(0, 700));
+    u.lang = "ko-KR";
+    u.rate = Math.max(0.6, Math.min(1.6, speed));
+    u.pitch = 1;
+    var v = pickKoVoice();
+    if (v) { u.voice = v; u.lang = v.lang; }
+    if (onEnd) u.onend = onEnd;
+    u.onerror = function () { if (onEnd) onEnd(); };
+    window.speechSynthesis.speak(u);
+    return u;
+  }
+
+  /* ---------------- generate ---------------- */
+  async function generate() {
+    var text = (el.script.value || "").trim();
+    if (!text) { setStatus(el.genStatus, "warn", "2단계에서 대본을 먼저 적어 주세요."); return; }
+    if (text.length > MAX_CHARS) {
+      setStatus(el.genStatus, "err", "한 번에 " + MAX_CHARS.toLocaleString() + "자까지 만들 수 있어요. 지금은 " + text.length.toLocaleString() + "자예요. 나눠서 만들어 주세요.");
+      return;
+    }
+    var voiceId = el.voiceSelect.value || state.selectedVoiceId;
+    if (!voiceId) { setStatus(el.genStatus, "warn", "먼저 목소리를 선택해 주세요."); return; }
+
+    var voiceName = (el.voiceSelect.options[el.voiceSelect.selectedIndex] || {}).textContent || "voice";
+    var speed = parseFloat(el.speed.value);
+    var stability = parseFloat(el.stability.value);
+    var similarity = parseFloat(el.similarity.value);
+    var model = el.model.value;
+
+    if (state.demo || !state.apiKey) {
+      if (!state.demo && !state.apiKey) {
+        setStatus(el.genStatus, "warn", "API 키를 저장하면 실제 MP3를 만들 수 있어요. 지금은 데모 모드로 미리 들어볼게요.");
+      }
+      el.generateBtn.disabled = true;
+      el.generateBtnTxt.textContent = "미리보기 준비 중…";
+      var utt = speakDemo(text, speed, function () {
+        el.generateBtn.disabled = false;
+        el.generateBtnTxt.textContent = "음성 만들기";
+      });
+      state.lastResult = { demo: true, text: text, voiceName: voiceName, ts: new Date() };
+      showDemoResult(text, voiceName, speed, utt);
+      addHistory({ demo: true, text: text, voiceName: voiceName, ts: new Date(), speed: speed });
+      setStatus(el.genStatus, "info", "데모 모드예요. 기기 음성으로 읽어 주고 있어요. MP3 저장은 실제 키를 연결한 뒤 가능해요.");
+      el.generateBtn.disabled = false;
+      el.generateBtnTxt.textContent = "음성 만들기";
+      return;
+    }
+
+    el.generateBtn.disabled = true;
+    el.generateBtn.innerHTML = '<span class="spin"></span><span id="generateBtnTxt">만드는 중…</span>';
+    setStatus(el.genStatus, "info", "음성을 만들고 있어요. 문장이 길면 10~20초 걸려요.");
+    var t0 = Date.now();
+
+    try {
+      var body = {
+        text: text,
+        model_id: model,
+        voice_settings: {
+          stability: stability,
+          similarity_boost: similarity,
+          style: 0,
+          use_speaker_boost: true,
+          speed: speed
+        }
+      };
+      var res = await apiFetch("/v1/text-to-speech/" + encodeURIComponent(voiceId) + "?output_format=mp3_44100_128", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "audio/mpeg" },
+        body: JSON.stringify(body)
+      });
+      var blob = await res.blob();
+      if (!blob || blob.size < 500) throw new ApiError("음성 데이터가 비어 있어요. 대본을 조금 바꿔 다시 시도해 주세요.", 0);
+      var url = URL.createObjectURL(blob);
+      var secs = ((Date.now() - t0) / 1000).toFixed(1);
+
+      state.lastResult = { demo: false, url: url, blob: blob, text: text, voiceName: voiceName, ts: new Date() };
+      showAsyncResult(blob, url, text, voiceName, blob.size);
+      addHistory({ demo: false, url: url, blob: blob, text: text, voiceName: voiceName, ts: new Date() });
+      setStatus(el.genStatus, "ok", "완성됐어요 (" + secs + "초 소요). 아래에서 듣고 MP3로 저장하세요.");
+      toast("음성이 완성됐어요", "ok");
+    } catch (e) {
+      setStatus(el.genStatus, "err", e.message || "음성을 만들지 못했어요.");
+    } finally {
+      el.generateBtn.disabled = false;
+      el.generateBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v-1.5M8 12V8.5M12 12V5.5M16 12V8.5M20 12v-1.5"/><path d="M4 16.5v.5M8 17.5v1M12 18.5v-1M16 17.5v1M20 16.5v.5"/></svg><span id="generateBtnTxt">음성 만들기</span>';
+      el.generateBtnTxt = $("generateBtnTxt");
+    }
+  }
+
+  function showAsyncResult(blob, url, text, voiceName, size) {
+    el.resultCard.classList.add("show");
+    el.resultTitle.textContent = "방금 만든 음성";
+    el.resultBadge.textContent = "MP3 완성";
+    el.resultBadge.className = "badge";
+    el.resultAudio.style.display = "block";
+    el.resultAudio.src = url;
+    el.resultAudio.load();
+    el.resultReplayDemo.style.display = "none";
+    el.resultMeta.textContent = voiceName.slice(0, 26) + " · " + fmtBytes(size) + " · " + fmtClock(new Date());
+    el.downloadBtn.disabled = false;
+    el.downloadBtn.style.display = "";
+    el.resultCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    // autoplay attempt (allowed right after user gesture in most cases)
+    var p = el.resultAudio.play();
+    if (p && p.catch) p.catch(function () {});
+  }
+
+  function showDemoResult(text, voiceName, speed, utt) {
+    el.resultCard.classList.add("show");
+    el.resultTitle.textContent = "데모 미리보기";
+    el.resultBadge.textContent = "데모";
+    el.resultBadge.className = "badge demo";
+    el.resultAudio.style.display = "none";
+    el.resultMeta.textContent = voiceName.slice(0, 26) + " · 기기 음성 · " + fmtClock(new Date());
+    el.resultReplayDemo.style.display = "";
+    el.resultReplayDemo.onclick = function () { speakDemo(text, speed); };
+    el.downloadBtn.disabled = true;
+    el.resultCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  /* ---------------- history ---------------- */
+  function addHistory(item) {
+    item.id = "h" + Date.now() + Math.random().toString(16).slice(2, 6);
+    state.history.unshift(item);
+    if (state.history.length > 12) {
+      var dropped = state.history.pop();
+      if (dropped.url) URL.revokeObjectURL(dropped.url);
+    }
+    renderHistory();
+  }
+
+  function renderHistory() {
+    el.histCount.textContent = state.history.length + "개";
+    el.histList.innerHTML = "";
+    if (!state.history.length) {
+      el.histEmpty = document.createElement("div");
+      el.histEmpty.className = "empty";
+      el.histEmpty.id = "histEmpty";
+      el.histEmpty.textContent = "아직 만든 음성이 없어요.";
+      el.histList.appendChild(el.histEmpty);
+      return;
+    }
+
+    state.history.forEach(function (h) {
+      var item = document.createElement("div");
+      item.className = "hist-item";
+
+      var top = document.createElement("div");
+      top.className = "hist-top";
+      var t = document.createElement("span");
+      t.className = "hist-time";
+      t.textContent = fmtClock(h.ts);
+      var v = document.createElement("span");
+      v.className = "hist-voice";
+      v.textContent = h.voiceName;
+      top.appendChild(t);
+      if (h.demo) {
+        var b = document.createElement("span");
+        b.className = "badge demo";
+        b.textContent = "데모";
+        top.appendChild(b);
+      }
+      top.appendChild(v);
+      item.appendChild(top);
+
+      if (h.url && !h.demo) {
+        var au = document.createElement("audio");
+        au.controls = true;
+        au.preload = "none";
+        au.src = h.url;
+        item.appendChild(au);
+      }
+
+      var txt = document.createElement("div");
+      txt.className = "hist-txt";
+      txt.textContent = h.text;
+      item.appendChild(txt);
+
+      var acts = document.createElement("div");
+      acts.className = "hist-acts";
+
+      if (h.demo) {
+        var replay = document.createElement("button");
+        replay.type = "button";
+        replay.className = "mini-btn";
+        replay.textContent = "다시 듣기";
+        replay.addEventListener("click", function () { speakDemo(h.text, h.speed || 1); });
+        acts.appendChild(replay);
+      } else if (h.blob) {
+        var dl = document.createElement("button");
+        dl.type = "button";
+        dl.className = "mini-btn";
+        dl.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M5 18.5h14"/></svg>MP3';
+        dl.addEventListener("click", function () { downloadBlob(h.blob, h.voiceName); });
+        acts.appendChild(dl);
+      }
+
+      var reuse = document.createElement("button");
+      reuse.type = "button";
+      reuse.className = "mini-btn";
+      reuse.textContent = "대본 다시 쓰기";
+      reuse.addEventListener("click", function () {
+        el.script.value = h.text;
+        updateChars();
+        document.getElementById("sec2").scrollIntoView({ behavior: "smooth" });
+      });
+      acts.appendChild(reuse);
+
+      item.appendChild(acts);
+      el.histList.appendChild(item);
+    });
+  }
+
+  function downloadBlob(blob, voiceName) {
+    var d = new Date();
+    var fname = "jenn_voice_" + fmtStamp(d) + "_" + safeName(voiceName) + ".mp3";
+    var a = document.createElement("a");
+    var url = URL.createObjectURL(blob);
+    a.href = url;
+    a.download = fname;
+    a.rel = "noopener";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 1500);
+    toast("MP3를 저장했어요 · iPhone은 '파일' 앱에 저장돼요", "ok");
+  }
+
+  /* ---------------- events ---------------- */
+  function bind() {
+    // nav
+    Array.prototype.forEach.call(document.querySelectorAll(".stepnav button"), function (b) {
+      b.addEventListener("click", function () {
+        var target = document.getElementById(b.getAttribute("data-goto"));
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+
+    // key
+    el.toggleKeyBtn.addEventListener("click", function () {
+      var isPw = el.apiKeyInput.type === "password";
+      el.apiKeyInput.type = isPw ? "text" : "password";
+      el.toggleKeyBtn.textContent = isPw ? "숨기기" : "보기";
+      el.toggleKeyBtn.setAttribute("aria-label", isPw ? "API 키 숨기기" : "API 키 보기");
+    });
+    el.saveKeyBtn.addEventListener("click", saveKey);
+    el.testKeyBtn.addEventListener("click", testKey);
+    el.clearKeyBtn.addEventListener("click", clearKey);
+    el.apiKeyInput.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); saveKey(); } });
+
+    el.demoToggle.addEventListener("change", function () {
+      state.demo = el.demoToggle.checked;
+      paintMode();
+      savePrefs();
+      if (state.demo) {
+        if (!state.voices.length) renderVoices();
+        toast("데모 모드로 연습해 볼게요");
+      } else if (!state.apiKey) {
+        toast("실제 생성에는 API 키가 필요해요", "err");
+      }
+    });
+
+    // file
+    el.dropZone.addEventListener("click", function () { el.fileInput.click(); });
+    el.dropZone.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); el.fileInput.click(); }
+    });
+    el.fileInput.addEventListener("change", function () {
+      if (el.fileInput.files && el.fileInput.files[0]) handleFile(el.fileInput.files[0]);
+      el.fileInput.value = "";
+    });
+    ["dragenter", "dragover"].forEach(function (ev) {
+      el.dropZone.addEventListener(ev, function (e) { e.preventDefault(); e.stopPropagation(); el.dropZone.classList.add("over"); });
+    });
+    ["dragleave", "drop"].forEach(function (ev) {
+      el.dropZone.addEventListener(ev, function (e) { e.preventDefault(); e.stopPropagation(); el.dropZone.classList.remove("over"); });
+    });
+    el.dropZone.addEventListener("drop", function (e) {
+      var dt = e.dataTransfer;
+      if (dt && dt.files && dt.files[0]) handleFile(dt.files[0]);
+    });
+    el.clearSampleBtn.addEventListener("click", clearSample);
+
+    // record
+    el.recordBtn.addEventListener("click", function () {
+      if (state.rec.mr && state.rec.mr.state === "recording") stopRecording();
+      else startRecording();
+    });
+
+    // voices
+    el.registerBtn.addEventListener("click", registerVoice);
+    el.loadVoicesBtn.addEventListener("click", loadVoices);
+    el.voiceSelect.addEventListener("change", function () {
+      var id = el.voiceSelect.value;
+      if (id) selectVoice(id, true);
+    });
+
+    // step2
+    el.script.addEventListener("input", updateChars);
+    el.sampleScriptBtn.addEventListener("click", function () {
+      var i = Math.floor(Math.random() * SAMPLE_SCRIPTS.length);
+      el.script.value = SAMPLE_SCRIPTS[i];
+      updateChars();
+      el.script.focus();
+    });
+    [el.speed, el.stability, el.similarity].forEach(function (s) {
+      s.addEventListener("input", function () { paintAllSliders(); savePrefs(); });
+    });
+    el.model.addEventListener("change", savePrefs);
+
+    // step3
+    el.generateBtn.addEventListener("click", generate);
+    el.downloadBtn.addEventListener("click", function () {
+      var r = state.lastResult;
+      if (!r || !r.blob) { toast("다운로드할 MP3가 아직 없어요", "err"); return; }
+      downloadBlob(r.blob, r.voiceName);
+    });
+
+    // cleanup
+    window.addEventListener("beforeunload", function () {
+      stopTracks();
+      if (state.sample && state.sample.url) URL.revokeObjectURL(state.sample.url);
+      state.history.forEach(function (h) { if (h.url) URL.revokeObjectURL(h.url); });
+    });
+  }
+
+  /* ---------------- init ---------------- */
+  function init() {
+    var prefs = loadPrefs();
+
+    try { state.apiKey = localStorage.getItem(LS_KEY) || ""; } catch (e) { state.apiKey = ""; }
+    if (state.apiKey) {
+      el.apiKeyInput.value = state.apiKey;
+      state.demo = false;
+    } else {
+      state.demo = true;
+    }
+    if (typeof prefs.demo === "boolean" && state.apiKey) state.demo = prefs.demo;
+
+    if (prefs.model) el.model.value = prefs.model;
+    if (prefs.speed) el.speed.value = prefs.speed;
+    if (prefs.stability) el.stability.value = prefs.stability;
+    if (prefs.similarity) el.similarity.value = prefs.similarity;
+    if (prefs.voiceName) el.voiceName.value = prefs.voiceName;
+
+    el.voiceName.addEventListener("change", savePrefs);
+    el.voiceName.addEventListener("blur", savePrefs);
+
+    bind();
+    paintMode();
+    paintAllSliders();
+    updateChars();
+    renderVoices();
+    renderHistory();
+
+    if (window.speechSynthesis) {
+      // warm the voice list (Safari populates asynchronously)
+      window.speechSynthesis.getVoices();
+      window.speechSynthesis.onvoiceschanged = function () { window.speechSynthesis.getVoices(); };
+    }
+
+    if (state.apiKey) {
+      setStatus(el.keyStatus, "info", "저장된 API 키를 불러왔어요. '연결 확인'으로 상태를 볼 수 있어요.");
+      loadVoices();
+    } else {
+      setStatus(el.keyStatus, "info", "키 없이도 데모 모드로 전체 흐름을 연습해 볼 수 있어요.");
+    }
+
+    // step highlight on scroll
+    if ("IntersectionObserver" in window) {
+      var btns = Array.prototype.slice.call(document.querySelectorAll(".stepnav button"));
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) {
+            btns.forEach(function (b) {
+              b.classList.toggle("on", b.getAttribute("data-goto") === en.target.id);
+            });
+          }
+        });
+      }, { rootMargin: "-72px 0px -55% 0px", threshold: 0.05 });
+      ["sec1", "sec2", "sec3"].forEach(function (id) {
+        var n = document.getElementById(id);
+        if (n) io.observe(n);
+      });
+    }
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+</body>
+</html>
