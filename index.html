@@ -1224,21 +1224,28 @@ details.guide li{margin-bottom:6px}
       mr.addEventListener("dataavailable", function (ev) {
         if (ev.data && ev.data.size) state.rec.chunks.push(ev.data);
       });
-      mr.addEventListener("stop", function () {
+      mr.addEventListener("stop", async function () {
         var type = mr.mimeType || mime || "audio/mp4";
         var blob = new Blob(state.rec.chunks, { type: type });
         var ext = /mp4|m4a|aac/.test(type) ? "m4a" : /ogg/.test(type) ? "ogg" : /wav/.test(type) ? "wav" : "webm";
-        if (blob.size < 2000) {
-          setStatus(el.recStatus, "warn", "녹음이 너무 짧았어요. 다시 시도해 주세요.");
-        } else {
-          setSample(blob, "jenn_record_" + fmtStamp(new Date()) + "." + ext);
-          setStatus(el.recStatus, "ok", "녹음을 마쳤어요. 아래에서 들어보고 등록해 주세요.");
-        }
         stopTracks();
         resetRecUi();
+        if (blob.size < 1000) {
+          setStatus(el.recStatus, "warn", "녹음이 너무 짧았어요. 다시 시도해 주세요.");
+          return;
+        }
+        try {
+          var decoded = await decodeAudio(blob);
+          var wav = encodeWav(decoded.buffer);
+          try { decoded.ctx.close(); } catch (e) {}
+          setSample(wav, "jenn_record_" + fmtStamp(new Date()) + ".wav");
+        } catch (e) {
+          setSample(blob, "jenn_record_" + fmtStamp(new Date()) + "." + ext);
+        }
+        setStatus(el.recStatus, "ok", "녹음을 마쳤어요. 무음 모드를 풀고 아래에서 들어본 뒤 등록해 주세요.");
       });
 
-      mr.start(250);
+      mr.start();
       state.rec.t0 = Date.now();
       el.recordBtn.classList.add("rec");
       el.recordBtnTxt.textContent = "녹음 중지";
