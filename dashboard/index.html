@@ -153,6 +153,8 @@
   .memo:focus{outline:2px solid #D9E7F6;border-color:#BFD3E8;background:#fff}
   .jump{font-size:11.5px;font-weight:800;color:var(--blue);text-decoration:none;background:var(--blue-mist);padding:6px 10px;border-radius:9px;white-space:nowrap;transition:.15s}
   .jump:hover{background:#DDEAF8}
+  .ai-bar{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:22px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+  .ai-bar span{font-size:12px;color:var(--muted);font-weight:700;margin-right:4px}
   .empty{grid-column:1/-1;text-align:center;padding:44px 10px;color:var(--muted);font-size:13px;background:var(--paper);border:1px dashed var(--line);border-radius:16px}
   .empty b{display:block;color:var(--ink);font-size:14.5px;margin-bottom:4px}
 
@@ -297,6 +299,13 @@
   </div>
 
   <main class="grid" id="grid" aria-live="polite"></main>
+
+  <nav class="ai-bar" aria-label="다른 AI 바로가기">
+    <span>다른 AI 바로가기</span>
+    <a class="jump" href="https://chatgpt.com" target="_blank" rel="noopener noreferrer">ChatGPT ↗</a>
+    <a class="jump" href="https://claude.ai" target="_blank" rel="noopener noreferrer">Claude ↗</a>
+    <a class="jump" href="https://gemini.google.com" target="_blank" rel="noopener noreferrer">Gemini ↗</a>
+  </nav>
 
   <footer>
     <b>2026년 11월 30일 기준</b> 실제로 챙기고 있는 일만 담았어요 · 오늘 상태는 대화로 계속 갱신됩니다<br>
