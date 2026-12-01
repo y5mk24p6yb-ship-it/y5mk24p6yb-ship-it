@@ -153,13 +153,27 @@
   .memo:focus{outline:2px solid #D9E7F6;border-color:#BFD3E8;background:#fff}
   .jump{font-size:11.5px;font-weight:800;color:var(--blue);text-decoration:none;background:var(--blue-mist);padding:6px 10px;border-radius:9px;white-space:nowrap;transition:.15s}
   .jump:hover{background:#DDEAF8}
-  .ai-bar{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:22px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px}
-  .ai-bar span{font-size:12px;color:var(--muted);font-weight:700;margin-right:4px}
   .empty{grid-column:1/-1;text-align:center;padding:44px 10px;color:var(--muted);font-size:13px;background:var(--paper);border:1px dashed var(--line);border-radius:16px}
   .empty b{display:block;color:var(--ink);font-size:14.5px;margin-bottom:4px}
 
+  .today{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:13px 15px 14px;box-shadow:0 1px 2px rgba(31,58,95,.03);margin:0 0 14px}
+  .today-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+  .today-head .t{font-size:13px;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:6px}
+  .today-head .t span{font-weight:600;color:var(--muted);font-size:11.5px}
+  .today-prog{font-size:11.5px;font-weight:800;color:var(--blue);background:var(--blue-mist);padding:3px 9px;border-radius:999px;font-variant-numeric:tabular-nums}
+  .today-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .today-list li{display:flex;align-items:flex-start;gap:9px;font-size:12.5px;color:var(--ink-2);line-height:1.45}
+  .today-list li .txt{flex:1;min-width:0;word-break:keep-all}
+  .today-list li .when{flex:none;font-size:10.5px;font-weight:800;color:var(--muted);padding-top:3px;white-space:nowrap}
+  .today-list li.done .txt{text-decoration:line-through;text-decoration-color:#A9B8C9;color:var(--muted)}
+  @media (min-width:760px){.today-list{grid-template-columns:1fr 1fr;column-gap:18px}}
+
   footer{margin-top:26px;font-size:11.5px;color:var(--muted);line-height:1.7;text-align:center}
   footer b{color:var(--ink-2)}
+
+  .ai-bar{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:22px;padding:12px 14px;background:var(--paper);border:1px solid var(--line);border-radius:14px}
+  .ai-bar span{font-size:12px;color:var(--muted);font-weight:700;margin-right:4px}
+
 
   @media (max-width:900px){
     .kpis{grid-template-columns:repeat(2,1fr)}
@@ -254,7 +268,7 @@
     <div class="kpi">
       <div class="top"><span aria-hidden="true">🍀</span>당첨·수익</div>
       <div class="val" id="kpiWins">0<small>건</small></div>
-      <div class="cap" id="kpiWinsCap">파우더룸 첫 당첨 · 첫 수익 ₩844</div>
+      <div class="cap" id="kpiWinsCap">밥스누 오늘 수령 · 첫 수익 ₩844</div>
     </div>
   </section>
 
@@ -298,6 +312,14 @@
     <span style="color:var(--muted)">배지 색으로 지금 상태를 구분했어요</span>
   </div>
 
+  <section class="today" aria-label="오늘의 체크리스트">
+    <div class="today-head">
+      <div class="t">📝 오늘의 체크리스트 <span>12월 1일 (화)</span></div>
+      <div class="today-prog" id="todoProg">0/6</div>
+    </div>
+    <ul class="today-list" id="todayList"></ul>
+  </section>
+
   <main class="grid" id="grid" aria-live="polite"></main>
 
   <nav class="ai-bar" aria-label="다른 AI 바로가기">
@@ -308,7 +330,7 @@
   </nav>
 
   <footer>
-    <b>2026년 11월 30일 기준</b> 실제로 챙기고 있는 일만 담았어요 · 오늘 상태는 대화로 계속 갱신됩니다<br>
+    <b>2026년 12월 1일 오전 기준</b> 실제로 챙기고 있는 일만 담았어요 · 6시간마다 자동으로 최신화됩니다<br>
     방 그림은 외부 이미지 없이 인라인 SVG로 직접 그렸고, 체크·메모는 이 기기에만 저장됩니다 (전송 없음)
   </footer>
 </div>
@@ -330,21 +352,21 @@
     /* 1. 콘텐츠 · 수익 -------------------------------------------------- */
     {
       id: "yt1", cat: "content", icon: "🎧", title: "@babycalmingsong", sub: "1호 · 수면음악·멍 힐링",
-      status: "wait", badge: "업로드 대기",
+      status: "wait", badge: "폰 업로드 대기",
       meta: [
-        ["롱폼", "1시간 5편 · 5장면×12분 · 95MB 이하"],
-        ["최근", "〈클로저〉 · 맨해튼 · 월광 소나타 · 쇼팽 녹턴 · 비창 2악장 (432Hz)"],
-        ["쇼츠", "그리그 〈베르세즈〉 37초 · 쇼팽 녹턴 Op.9 No.1 40초 완성"]
+        ["예약", "미업로드 완제품 12시간 간격 예약 완료 (12-01 ~ 12-04 순차)"],
+        ["대기", "700Hz 드림코어 1시간 롱폼 — 드라이브에 원본 올림, 폰에서 업로드"],
+        ["완성", "〈클로저〉·맨해튼·월광 소나타·쇼팽 녹턴·비창 2악장 (432Hz) · 95MB 이하"]
       ],
       link: ["유튜브", "https://www.youtube.com/@babycalmingsong"]
     },
     {
       id: "yt2", cat: "content", icon: "🌙", title: "@midnightconfession_lifegoeson", sub: "2호 · 익명 심야 고백",
-      status: "wait", badge: "업로드 대기",
+      status: "wait", badge: "폰 업로드 대기",
       meta: [
-        ["완성", "〈The Loaf in the Crate〉 38초 · 크리스마스 이웃 선물 40초"],
-        ["포맷", "목소리 없이 자막 + 펠트 피아노 (조회수 판단으로 전환)"],
-        ["원칙", "물건 연결 금지 — 책 정도만 예외"]
+        ["예약", "신규 쇼츠 12시간 간격 예약 완료 · 〈The Loaf in the Crate〉 등"],
+        ["대기", "반려견 가족 쇼츠 41초 — 드라이브 업로드 완료, 폰에서 12-03 09:47 예약"],
+        ["원칙", "목소리 없이 자막 + 펠트 피아노 · 물건 연결 금지(책만 예외)"]
       ],
       link: ["유튜브", "https://www.youtube.com/@midnightconfession_lifegoeson"]
     },
@@ -353,7 +375,7 @@
       status: "auto", badge: "매일 15:00",
       meta: [
         ["루틴", "매일 15:00 자동 제작 · 하루 2편 / 다음 날 1편 교대"],
-        ["최근", "26호 은방울꽃 · 크리스마스 말발굽 · 28호 실버 도토리"],
+        ["예약", "18호 드림캐처 · 28호 은도토리 · 32호 은행잎까지 12시간 간격 예약"],
         ["업로드", "완성본을 폰에서 직접 예약 (스튜디오 자동 로그인 안 함)"]
       ],
       link: ["유튜브", "https://www.youtube.com/@your_luckycharm"]
@@ -370,11 +392,11 @@
     },
     {
       id: "yt5", cat: "content", icon: "🛒", title: "@행운슈퍼마켓", sub: "5호 · 한글 쇼핑 쇼츠",
-      status: "auto", badge: "제작 중",
+      status: "win", badge: "20편 처리 완료",
       meta: [
-        ["편수", "추천 13편+ · 비추 11편+ (10초대 초고속 템포)"],
-        ["규칙", "첫 화면 블랙 금지 · 좌상단 [10초 검증] · 추천은 유료광고 포함"],
-        ["비추", "딥블루/아이스블루 톤 · 브랜드 가린 무지 제품 · 112 BPM Am"]
+        ["공개·예약", "즉시 공개 4편 + 16편 예약 완료 (3~4시간 간격·비정각, ~12-03 08:43)"],
+        ["복구", "제목 없던 쇼츠 14편 + 기존 9편 제목·설명·태그·라벨 복구"],
+        ["규칙", "첫 화면 블랙 금지 · [10초 검증] · 비추는 딥블루·무지 제품 · 112 BPM Am"]
       ],
       link: ["유튜브", "https://www.youtube.com/@%ED%96%89%EC%9A%B4%EC%8A%88%ED%8D%BC%EB%A7%88%EC%BC%93"]
     },
@@ -390,43 +412,43 @@
     },
     {
       id: "blog", cat: "content", icon: "✍️", title: "네이버 블로그 · 사계절 작은 서랍", sub: "season_pick · 임시저장 전용",
-      status: "auto", badge: "임시저장 루틴",
+      status: "wait", badge: "9편 발행 대기",
       meta: [
-        ["루틴", "하루 3편 09:30 · 13:00 · 17:00 임시저장 (발행은 직접)"],
-        ["서로이웃", "매일 14:00 · 하루 최대 5명"],
-        ["대기", "여자향수 ②③편 임시저장 완료 · 방콕 2·3편 큐"]
+        ["대기 1", "다이어리 3편 — 상하이 12/1 개편 · 자가주도학습 · 육아방학"],
+        ["대기 2", "크리스마스 선물 6편(여아·남아·초등·중고등·부모님·나) · 화장대 3편 · 방콕 ②편"],
+        ["루틴", "09:30·13:00·17:00 임시저장 (발행은 직접) · 서로이웃 14:00 5명"]
       ],
       link: ["블로그", "https://blog.naver.com/season_pick"]
     },
     {
       id: "cshop", cat: "content", icon: "🧺", title: "네이버 크리에이터샵 · luckycharm", sub: "제휴 상품 큐레이션",
-      status: "auto", badge: "유지 중",
+      status: "auto", badge: "컬렉션 추가 중",
       meta: [
-        ["규모", "371개 상품 · 19개 컬렉션"],
-        ["상단", "매일 쓰는 스킨케어 · 못산템 · 수험생 선물 · 다이어트"],
+        ["규모", "396개 상품 · 22개 컬렉션"],
+        ["신규", "12월 슈퍼적립 베스트컬렉션(최대 20% 수수료 · ~12/31) 추가 중"],
         ["원칙", "공식몰·백화점몰 우선 · 본인 링크 자가 구매 금지"]
       ],
       link: ["크리에이터샵", "https://cshop.naver.com/luckycharm"]
     },
     {
-      id: "insta", cat: "content", icon: "📸", title: "인스타 · 스레드", sub: "my_little_seasonpick",
+      id: "insta", cat: "content", icon: "📸", title: "인스타 · 클립 릴스", sub: "my_little_seasonpick",
       status: "wait", badge: "업로드는 직접",
       meta: [
-        ["제작 중", "리틀리 홍보 릴스 1편 + 파리 소개 3편 · 육아·학습 클립 2편"],
-        ["제가 쓰는 것", "글·사진 설명·첫 댓글(대가성 문구)까지 작성해 전달"],
-        ["업로드", "종빈 님 폰에서 직접 (계정 잠금 위험 때문에 자동 안 함)"]
+        ["완결", "11개 도시 가이드북 + 6개 도시×3편 + 뉴욕 5편"],
+        ["규칙", "아침 2200Hz · 저녁 1300Hz · 밤 700Hz 오디오 · 해시태그 5개"],
+        ["순서", "도쿄 → 뉴욕 → 상하이 순차 업로드 (글·첫 댓글은 제가 작성)"]
       ],
       link: ["인스타그램", "https://www.instagram.com/my_little_seasonpick"]
     },
 
     /* 2. 일정 · 가족 ---------------------------------------------------- */
     {
-      id: "sg", cat: "schedule", icon: "✈️", title: "싱가포르 4월 · 비즈니스 마일리지", sub: "어머님 동반 · 4시간마다 자동 조회",
-      status: "auto", badge: "감시 중",
+      id: "sg", cat: "schedule", icon: "✈️", title: "싱가포르 4월 · 비즈니스 마일리지", sub: "어머님 동반 · 8시간마다 자동 조회",
+      status: "auto", badge: "54차 무변동",
       meta: [
-        ["남은 조합", "04-26 → 04-30 (4박) · 75,000마일 1종"],
+        ["남은 조합", "04-26 → 04-30 (4박) · 75,000마일 1종 · 2석 불가 유지"],
         ["보유", "가는 편 30,000 · 오는 편 성수기 45,000"],
-        ["2석 동시", "4월 전 날짜 매진 → 1석 마일리지 + 1석 유료 병행"]
+        ["체크", "다음 자동 조회 17:14 · 어머님과 이 조합 진행 여부 상의"]
       ],
       link: ["아시아나", "https://www.flyasiana.com"]
     },
@@ -434,7 +456,7 @@
       id: "nephew", cat: "schedule", icon: "🎓", title: "조카 대입 케어", sub: "2027학년도 수시·정시",
       status: "wait", badge: "12/18 14:00",
       meta: [
-        ["알림", "중앙대 논술 최초합격 발표 알림 등록 (12/18 14:00)"],
+        ["알림", "12/18 합격 발표 알림 등록 완료"],
         ["확인 필요", "국민대·서울과기대 수시 결과 아직 미확인"],
         ["남은 카드", "수시 결과에 따라 정시 3장 (가·나·다군)"]
       ],
@@ -444,17 +466,17 @@
     /* 3. 디지털 상품 ---------------------------------------------------- */
     {
       id: "littly", cat: "digital", icon: "🔗", title: "리틀리 · litt.ly/season_pick", sub: "여행 가이드북 · 다이어리 판매",
-      status: "auto", badge: "판매 중",
+      status: "win", badge: "22종 판매 중",
       meta: [
-        ["공개", "11개 — 파리 3,900원 · 도시 9종 3,900원 · 아이패드 다이어리 4,900원"],
-        ["등록 중", "육아·방학 2 · 자가주도학습 5 · 권역별 4 = 11종 (총 22개)"],
-        ["정리", "검색 블럭 + 작은 카드로 세로 길이 49% 압축"]
+        ["공개", "22종 — 도시 가이드북 10종 3,900원 · 파리 아이패드 다이어리 4,900원 · 학습·육아·권역 11종"],
+        ["정리", "판매자명 사계절 작은 서랍 변경 완료 · 세로 길이 49% 압축"],
+        ["다음", "Etsy SeasonalDiary 영문 샵 세팅 중 (정산·카드 등록 대기)"]
       ],
       link: ["리틀리", "https://litt.ly/season_pick"]
     },
     {
       id: "miri", cat: "digital", icon: "🎨", title: "미리캔버스 · SeasonPick", sub: "디자인허브 요소 판매",
-      status: "auto", badge: "매일 11:10",
+      status: "auto", badge: "20종 심사 중",
       meta: [
         ["심사", "20/20 심사 중 (1차 12 + 2차 8) · 승인 0 · 비승인 0"],
         ["대기", "12종(타이베이·방콕·로마·스위스·보스턴·싱가포르) 제출 예정"],
@@ -474,11 +496,11 @@
     },
     {
       id: "land", cat: "digital", icon: "🏞️", title: "가족 임야 매각", sub: "가족 공동명의 임야 매각",
-      status: "wait", badge: "문의 대기",
+      status: "wait", badge: "제안서 전달 대기",
       meta: [
         ["규모", "공동명의 임야 · 제안서 준비 완료"],
         ["조건", "평당 350만 원 · 네고 가능 (제안서 기준)"],
-        ["준비", "제안서 PDF 완성 · 주택 4채 인허가·도로점용·상수도 확보"]
+        ["준비", "제안서 PDF 완성 — 어머님·아는 중개사 전달 대기"]
       ],
       link: ["토지이음", "https://www.eum.go.kr"]
     },
@@ -486,9 +508,9 @@
     /* 4. 택배 · 당첨 ---------------------------------------------------- */
     {
       id: "bal", cat: "delivery", icon: "📦", title: "밥스누 파이토100 생식", sub: "파우더룸 첫 당첨",
-      status: "win", badge: "당첨",
+      status: "win", badge: "오늘 수령",
       meta: [
-        ["일정", "오늘(11/30)부터 순차 발송 · 운송장 아직 미등록"],
+        ["수령", "오늘(12/1) 수령 예정 — 받으면 사진부터"],
         ["미션", "후기 12/02 ~ 12/06 · 파우더룸 카페 + 블로그"],
         ["주의", "사진 5장+ · 공정위 배너 · 다이어트·장 건강 표현 금지"]
       ],
@@ -498,17 +520,17 @@
       id: "dalba", cat: "delivery", icon: "🧴", title: "달바 화이트 트러플 패치", sub: "올리브영 큐레이터 100명",
       status: "wait", badge: "12/3 발표",
       meta: [
-        ["신청", "87912355 · 발표 12/03 저녁 반영 예정"],
-        ["정리", "밥스누 중복 2건(3차·소문내기)은 12:41 취소"],
+        ["신청", "87912355 · 12/03 저녁 발표 반영 예정"],
+        ["정리", "밥스누 중복 2건은 취소 완료"],
         ["남은 신청", "파우더룸 1건 · 신청 여유 4자리"]
       ],
       link: ["파우더룸", "https://www.powderroom.co.kr"]
     },
     {
       id: "modan", cat: "delivery", icon: "🎁", title: "모두의체험단", sub: "화·목·토 10:00 자동 신청",
-      status: "wait", badge: "11/30 발표",
+      status: "wait", badge: "12/7 발표",
       meta: [
-        ["대기", "온결(69,800원 상당) 오늘 발표"],
+        ["신청", "수제 액상육수(쯔유) 신청 완료 · 12/07 발표"],
         ["최근", "ECOZIUM 도마 · 오라빈 · 바이운 사주 3건 완료"],
         ["루틴", "배송형 위주로 자동 신청 · 방문형은 목록만"]
       ],
@@ -519,8 +541,8 @@
       status: "auto", badge: "루틴 가동",
       meta: [
         ["범위", "배송형·도서 리뷰 위임 (초대권은 목록만)"],
-        ["대기", "초대권 [파주] 뮤지엄헤이 · 12/01 발표"],
-        ["최근", "11/27 발표 6건 전원 미선정 · 신규 6건 신청"]
+        ["최근", "11/27 발표 6건 전원 미선정 · 신규 6건 신청"],
+        ["다음", "12/01 발표분 확인 · 월·수·금 11:30 신청"]
       ],
       link: ["레뷰", "https://www.revu.net"]
     },
@@ -531,8 +553,8 @@
       status: "auto", badge: "매일 09:00",
       meta: [
         ["오늘", "오늘의 일진 · 정통 명리 해석"],
-        ["함께", "오늘 날씨, 미세먼지, 메일·드라이브 스캔"],
-        ["톤", "정통 명리 해석 + 오늘 바로 쓸 실천 팁"]
+        ["날씨", "오늘 날씨와 미세먼지 확인"],
+        ["함께", "오늘 날씨, 미세먼지, 메일·드라이브 스캔"]
       ]
     },
     {
@@ -540,29 +562,32 @@
       status: "wait", badge: "발표 대기",
       meta: [
         ["일정", "괴산군 12/01 · 국립축산과학원 12/02 · 김해시 12/11"],
-        ["미확인", "국민건강보험공단 문화상품권 (11/27 발표) 결과 미확인"],
-        ["보류", "지진안전 퀴즈·KOSIS 퀴즈는 나중에"]
+        ["완료", "기프티콘 설문 3건 응모 완료"],
+        ["미확인", "국민건강보험공단 문화상품권 (11/27 발표) 결과 미확인"]
       ]
     }
   ];
 
   var ROUTINES = [
+    { t: "01:14", label: "싱가포르 마일리지 좌석 체크", days: null },
     { t: "09:00", label: "사주 아침 리포트 · 날씨·메일 스캔", days: null },
+    { t: "09:14", label: "싱가포르 마일리지 좌석 체크", days: null },
     { t: "09:30", label: "블로그 임시저장 1편", days: null },
     { t: "11:10", label: "미리캔버스 심사 확인 · 빈 자리 제출", days: null },
     { t: "13:00", label: "블로그 임시저장 2편", days: null },
     { t: "14:00", label: "블로그 서로이웃 5명", days: null },
     { t: "15:00", label: "3호 럭키참 쇼츠 자동 제작", days: null },
     { t: "17:00", label: "블로그 임시저장 3편", days: null },
+    { t: "17:14", label: "싱가포르 마일리지 좌석 체크", days: null },
     { t: "10:00", label: "파우더룸 체험단 신청·당첨 확인", days: [1, 3, 5] },
     { t: "10:00", label: "모두의체험단 배송형 신청", days: [2, 4, 6] },
     { t: "11:30", label: "레뷰 · 디너의여왕 신청·발표 확인", days: [1, 3, 5] }
   ];
 
-  var ROUTINE_COUNT = 9; /* 반복 등록된 자동 루틴 수 (블로그 3회는 1개) */
+  var ROUTINE_COUNT = 10; /* 반복 등록된 자동 루틴 수 (블로그 3회는 1개) */
   var STORE_KEY = "jenn.secretary.v1";
   var state = { cat: "all", q: "" };
-  var store = { checks: {}, memos: {} };
+  var store = { checks: {}, memos: {}, todos: {} };
 
   function load() {
     try {
@@ -572,6 +597,7 @@
         if (o && typeof o === "object") {
           store.checks = o.checks || {};
           store.memos = o.memos || {};
+          store.todos = o.todos || {};
         }
       }
     } catch (e) { /* private mode: keep in memory */ }
@@ -634,7 +660,29 @@
     }
     el.innerHTML = '<span class="dot" aria-hidden="true"></span>다음 자동 루틴 · <b>' + b.r.t + "</b> " +
       esc(b.r.label) + " <span style=\"color:var(--muted)\">(" + human + dayTxt + ")</span>";
-    el.title = "자동 루틴 9개가 정해진 시각에 돌아갑니다";
+    el.title = "자동 루틴 " + ROUTINE_COUNT + "개가 정해진 시각에 돌아갑니다";
+  }
+
+  var TODOS = [
+    { id: "t7hz", txt: "1호 700Hz 1시간 롱폼 폰에서 업로드", when: "오전" },
+    { id: "tdog", txt: "2호 반려견 가족 쇼츠 폰에서 12-03 09:47 예약", when: "오전" },
+    { id: "tcshop", txt: "12월 슈퍼적립 베스트컬렉션 확인", when: "11:10" },
+    { id: "tblog", txt: "블로그 다이어리 3편 발행 (임시저장 확인)", when: "낮" },
+    { id: "tbal", txt: "밥스누 받으면 사진 5장 먼저 찍기", when: "수령 후" },
+    { id: "ttaipei", txt: "타이베이 릴스 이어 올리기", when: "저녁" }
+  ];
+
+  function renderTodos() {
+    var el = $("#todayList");
+    if (!el) return;
+    el.innerHTML = TODOS.map(function (t) {
+      var done = !!store.todos[t.id];
+      return '<li class="' + (done ? "done" : "") + '">' +
+        '<label class="check"><input type="checkbox" data-todo="' + t.id + '"' + (done ? " checked" : "") + "></label>" +
+        '<span class="txt">' + esc(t.txt) + '</span><span class="when">' + esc(t.when) + "</span></li>";
+    }).join("");
+    var n = TODOS.filter(function (t) { return !!store.todos[t.id]; }).length;
+    $("#todoProg").textContent = n + "/" + TODOS.length;
   }
 
   /* ---------------- kpi ---------------- */
@@ -733,6 +781,15 @@
 
   /* ---------------- events ---------------- */
   function bind() {
+    $("#todayList").addEventListener("change", function (e) {
+      var cb = e.target.closest("input[data-todo]");
+      if (!cb) return;
+      var id = cb.dataset.todo;
+      if (cb.checked) store.todos[id] = true; else delete store.todos[id];
+      save();
+      cb.closest("li").classList.toggle("done", cb.checked);
+      renderTodos();
+    });
     $("#grid").addEventListener("change", function (e) {
       var cb = e.target.closest("input[data-check]");
       if (!cb) return;
@@ -759,8 +816,8 @@
     });
     $("#reset").addEventListener("click", function () {
       if (!confirm("오늘 체크한 표시와 메모를 모두 지울까요?")) return;
-      store = { checks: {}, memos: {} };
-      save(); render(); kpis();
+      store = { checks: {}, memos: {}, todos: {} };
+      save(); render(); kpis(); renderTodos();
     });
 
     /* room objects */
@@ -774,7 +831,7 @@
   }
 
   /* ---------------- boot ---------------- */
-  load(); buildNav(); render(); syncNav(); kpis(); bind();
+  load(); buildNav(); render(); syncNav(); kpis(); bind(); renderTodos();
   tick(); renderNext();
   setInterval(tick, 15000);
   setInterval(renderNext, 60000);
