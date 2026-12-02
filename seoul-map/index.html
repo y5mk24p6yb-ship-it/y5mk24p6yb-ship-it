@@ -1,0 +1,1028 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F4EFE4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<title>首尔生存地图 · 免费厕所 & 安全打车</title>
+<meta name="description" content="首尔免费厕所地图（圣水·弘大延南·明洞乙支路·汉南梨泰院）+ 防宰客官方打车指南。3개 언어 / 中文 · EN · 한국어.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root{
+    --paper:#F4EFE4;
+    --paper-2:#FBF8F1;
+    --ink:#22303C;
+    --ink-2:#4F5F6D;
+    --muted:#8B8577;
+    --line:#E2D9C8;
+    --sage:#5F7F6B;
+    --sage-d:#4C6957;
+    --rose:#B4857A;
+    --slate:#7C8AA0;
+    --clay:#A98467;
+    --gold:#C9B27C;
+    --radius:18px;
+    --shadow:0 1px 2px rgba(34,48,60,.06), 0 8px 24px -12px rgba(34,48,60,.25);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Roboto,sans-serif;
+    background:
+      radial-gradient(circle at 88% 0%, rgba(255,255,255,.9) 0%, rgba(255,255,255,0) 40%),
+      radial-gradient(circle at 4% 100%, rgba(214,199,171,.35) 0%, rgba(214,199,171,0) 45%),
+      var(--paper);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+    line-height:1.5;
+    padding-bottom:34px;
+  }
+  .wrap{max-width:780px;margin:0 auto;padding:0 16px;}
+  .serif{font-family:Georgia,"Times New Roman","AppleMyungjo","Nanum Myeongjo",serif;}
+  .micro{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:700;}
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;}
+  a{color:inherit;}
+
+  /* ---------- header ---------- */
+  header{padding:18px 0 0;}
+  .top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+  .brand h1{font-size:26px;line-height:1.15;margin:6px 0 4px;letter-spacing:-.02em;font-weight:700;}
+  .brand .sub{font-size:12px;color:var(--ink-2);letter-spacing:.02em;}
+  .langs{display:flex;background:#EAE3D4;border-radius:999px;padding:3px;flex:0 0 auto;}
+  .langs button{padding:7px 10px;border-radius:999px;font-size:11.5px;font-weight:700;color:#6D6A5E;letter-spacing:.02em;}
+  .langs button[aria-pressed="true"]{background:#FFFDF8;color:var(--ink);box-shadow:0 1px 3px rgba(34,48,60,.15);}
+
+  /* ---------- SOS ---------- */
+  .sos{
+    margin-top:16px;width:100%;display:flex;align-items:center;gap:12px;
+    background:linear-gradient(160deg,#5F7F6B 0%,#4C6957 100%);
+    color:#FFFDF8;border-radius:20px;padding:16px 16px;
+    box-shadow:0 10px 26px -12px rgba(76,105,87,.75);
+    transition:transform .12s ease, box-shadow .2s ease;
+  }
+  .sos:active{transform:scale(.985);}
+  .sos .ic{font-size:26px;line-height:1;filter:saturate(.9);}
+  .sos .txt{text-align:left;flex:1;min-width:0;}
+  .sos .t1{font-size:16.5px;font-weight:800;letter-spacing:-.01em;}
+  .sos .t2{font-size:11.5px;opacity:.82;margin-top:2px;}
+  .sos .arr{font-size:15px;opacity:.7;}
+
+  /* ---------- filter ---------- */
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:14px 16px 2px;margin:0 -16px;scrollbar-width:none;}
+  .chips::-webkit-scrollbar{display:none;}
+  .chip{
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;
+    padding:8px 13px;border-radius:999px;border:1px solid var(--line);
+    background:rgba(255,253,248,.7);font-size:12.5px;font-weight:700;color:#5C5A50;white-space:nowrap;
+  }
+  .chip .dot{width:7px;height:7px;border-radius:50%;background:var(--sage);}
+  .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#FFF9EE;}
+  .chip[aria-pressed="true"] .dot{box-shadow:0 0 0 2px rgba(255,255,255,.35);}
+
+  /* ---------- view bar ---------- */
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 10px;}
+  .count{font-size:12px;color:var(--muted);font-weight:600;}
+  .count b{color:var(--ink);}
+  .seg{display:flex;background:#EAE3D4;border-radius:10px;padding:3px;}
+  .seg button{padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;color:#6D6A5E;}
+  .seg button[aria-pressed="true"]{background:#FFFDF8;color:var(--ink);box-shadow:0 1px 3px rgba(34,48,60,.12);}
+
+  /* ---------- banner ---------- */
+  .banner{
+    display:none;gap:10px;align-items:center;
+    background:#FFF6E6;border:1px solid #EAD9B4;border-radius:14px;padding:11px 13px;
+    font-size:12px;color:#7A6437;margin-bottom:12px;line-height:1.45;
+  }
+  .banner.show{display:flex;}
+  .banner button{flex:0 0 auto;font-size:11.5px;font-weight:800;color:#6B552B;text-decoration:underline;padding:4px;}
+
+  /* ---------- map ---------- */
+  #map{height:44vh;min-height:250px;border-radius:var(--radius);border:1px solid var(--line);box-shadow:var(--shadow);margin-bottom:6px;overflow:hidden;background:#EDE7DA;}
+  body.listmode #map{display:none;}
+  .mapnote{display:none;font-size:10.5px;color:var(--muted);text-align:right;margin:0 2px 10px;}
+  body.mapmode .mapnote{display:block;}
+  body.listmode .mapnote{display:none;}
+  .leaflet-container{font-family:inherit;}
+  .pin{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#5F7F6B;border:2.5px solid #FFFDF8;box-shadow:0 2px 6px rgba(0,0,0,.28);font-size:12px;line-height:1;}
+  .pin.near{background:#C4623F;transform:scale(1.18);}
+  .me{width:16px;height:16px;border-radius:50%;background:#2F7BE0;border:3px solid #fff;box-shadow:0 0 0 6px rgba(47,123,224,.22);}
+  .leaflet-popup-content{margin:12px 14px;min-width:190px;}
+  .pop-t{font-weight:800;font-size:14px;line-height:1.3;}
+  .pop-h{font-size:11px;color:var(--muted);margin-top:3px;}
+  .pop-links{display:flex;gap:6px;margin-top:9px;}
+  .pop-links a{flex:1;text-align:center;font-size:11px;font-weight:800;padding:7px 4px;border-radius:8px;text-decoration:none;border:1px solid var(--line);background:#FBF8F1;color:var(--ink);}
+  .pop-links a.pri{background:var(--sage);border-color:var(--sage);color:#FFFDF8;}
+
+  /* ---------- cards ---------- */
+  .list{display:flex;flex-direction:column;gap:9px;}
+  .spot{
+    display:flex;gap:12px;align-items:flex-start;
+    background:var(--paper-2);border:1px solid var(--line);border-radius:16px;
+    padding:13px 14px;box-shadow:0 1px 2px rgba(34,48,60,.04);
+    position:relative;
+  }
+  .spot.near{border-color:#C4623F;box-shadow:0 0 0 1.5px rgba(196,98,63,.18), 0 8px 22px -14px rgba(196,98,63,.6);}
+  .spot .num{
+    flex:0 0 34px;height:34px;border-radius:11px;background:#EFE8DA;
+    display:flex;align-items:center;justify-content:center;
+    font-family:Georgia,serif;font-size:13px;font-weight:700;color:#8A7C68;
+  }
+  .spot.near .num{background:#F3DCD2;color:#A9532F;}
+  .spot .body{flex:1;min-width:0;}
+  .spot .nm{font-size:15px;font-weight:800;letter-spacing:-.01em;line-height:1.25;}
+  .spot .sub{font-size:11px;color:var(--muted);margin-top:2px;}
+  .spot .desc{font-size:12px;color:var(--ink-2);margin-top:6px;line-height:1.45;}
+  .meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;}
+  .tag{font-size:10px;font-weight:700;letter-spacing:.02em;padding:3px 7px;border-radius:6px;background:#EFE8DA;color:#7B7060;}
+  .tag.hrs{background:#E7EDE7;color:#4C6957;}
+  .tag.open{background:#DDE9DE;color:#3F6147;}
+  .tag.closed{background:#EFE3DE;color:#9A5B48;}
+  .tag.warn{background:#F6EBD3;color:#8A6A2C;}
+  .side{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px;}
+  .dist{font-size:11.5px;font-weight:800;color:var(--sage-d);white-space:nowrap;}
+  .dist small{display:block;font-size:9.5px;font-weight:600;color:var(--muted);text-align:right;}
+  .go{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;padding:6px 9px;border-radius:9px;border:1px solid var(--line);background:#FFFDF8;color:var(--ink-2);white-space:nowrap;}
+  .go.pri{background:var(--sage);border-color:var(--sage);color:#FFFDF8;}
+  .nearest-badge{position:absolute;top:-8px;left:14px;background:#C4623F;color:#fff;font-size:9.5px;font-weight:800;letter-spacing:.04em;padding:2px 8px;border-radius:999px;}
+
+  /* ---------- survival ---------- */
+  .survive{margin-top:22px;}
+  .survive-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:16px;}
+  .survive-head h2{font-size:19px;margin:4px 0 0;letter-spacing:-.02em;}
+  .tabs{display:flex;gap:6px;margin:12px 0 10px;}
+  .tabs button{flex:1;padding:10px;border-radius:12px;background:#EAE3D4;font-size:12.5px;font-weight:800;color:#6D6A5E;}
+  .tabs button[aria-pressed="true"]{background:var(--ink);color:#FFF9EE;}
+  .tcard{background:var(--paper-2);border:1px solid var(--line);border-radius:16px;padding:15px 15px;margin-bottom:9px;}
+  .tcard h3{margin:0 0 4px;font-size:14.5px;letter-spacing:-.01em;}
+  .tcard p{margin:6px 0 0;font-size:12px;color:var(--ink-2);line-height:1.55;}
+  .tcard ol{margin:8px 0 0;padding-left:17px;font-size:12px;color:var(--ink-2);line-height:1.6;}
+  .tcard li{margin:2px 0;}
+  .tcard .kicker{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--sage);}
+  .bigphrase{
+    margin-top:10px;background:#FFFDF8;border:1.5px dashed #C9BFA9;border-radius:14px;padding:16px 12px;text-align:center;
+  }
+  .bigphrase .ko{font-size:21px;font-weight:800;line-height:1.35;letter-spacing:-.02em;word-break:keep-all;}
+  .bigphrase .zh{font-size:14px;color:var(--ink-2);margin-top:6px;}
+  .bigphrase .en{font-size:11.5px;color:var(--muted);margin-top:4px;}
+  .bigphrase .hint{font-size:10px;color:var(--muted);margin-top:10px;letter-spacing:.02em;}
+  .apps{display:flex;flex-direction:column;gap:8px;margin-top:10px;}
+  .app{display:flex;align-items:center;gap:11px;background:#FFFDF8;border:1px solid var(--line);border-radius:13px;padding:10px 12px;text-decoration:none;}
+  .app .logo{flex:0 0 38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:12px;color:#fff;letter-spacing:-.02em;}
+  .app .an{font-size:13px;font-weight:800;}
+  .app .ad{font-size:10.5px;color:var(--muted);margin-top:1px;line-height:1.35;}
+  .app .ar{margin-left:auto;font-size:11px;color:var(--muted);}
+  .note{font-size:10.5px;color:var(--muted);line-height:1.6;margin-top:12px;}
+
+  /* ---------- directions sheet ---------- */
+  .sheet{position:fixed;inset:0;z-index:9000;display:none;}
+  .sheet.show{display:block;}
+  .sheet .bg{position:absolute;inset:0;background:rgba(24,32,40,.42);backdrop-filter:blur(2px);}
+  .sheet .panel{
+    position:absolute;left:0;right:0;bottom:0;background:var(--paper-2);
+    border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));
+    box-shadow:0 -12px 40px rgba(0,0,0,.22);animation:up .22s ease;
+  }
+  @keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:translateY(0);opacity:1}}
+  .sheet .st{font-size:16px;font-weight:800;letter-spacing:-.01em;}
+  .sheet .ss{font-size:11.5px;color:var(--muted);margin-top:2px;}
+  .sheet .opts{display:flex;flex-direction:column;gap:8px;margin-top:14px;}
+  .sheet .opt{display:flex;align-items:center;gap:11px;padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:#FFFDF8;text-decoration:none;}
+  .sheet .opt:active{background:#F4EFE4;}
+  .sheet .opt .lg{flex:0 0 34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:12px;}
+  .sheet .opt .on{font-size:13.5px;font-weight:800;}
+  .sheet .opt .od{font-size:10.5px;color:var(--muted);margin-top:1px;}
+  .sheet .opt .oa{margin-left:auto;font-size:11px;color:var(--muted);}
+  .sheet .close{width:100%;margin-top:10px;padding:12px;border-radius:12px;background:#EAE3D4;font-size:12.5px;font-weight:800;color:#6D6A5E;}
+  footer{margin-top:24px;border-top:1px solid var(--line);padding-top:14px;font-size:10.5px;color:var(--muted);line-height:1.7;}
+  footer .em{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px;font-weight:700;color:var(--ink-2);}
+
+  /* ---------- toast ---------- */
+  .toast{
+    position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);
+    background:rgba(34,48,60,.95);color:#FFF9EE;font-size:12px;font-weight:700;
+    padding:11px 16px;border-radius:12px;box-shadow:0 10px 26px rgba(0,0,0,.3);
+    opacity:0;pointer-events:none;transition:all .25s ease;max-width:90vw;text-align:center;z-index:9999;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+
+  @media (min-width:720px){
+    .brand h1{font-size:30px;}
+    #map{height:52vh;}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;}}
+</style>
+</head>
+<body class="mapmode">
+<div class="wrap">
+
+  <header>
+    <div class="top">
+      <div class="brand">
+        <div class="micro" id="brandMicro">SEOUL · SURVIVAL MAP</div>
+        <h1 class="serif" id="brandTitle">首尔生存地图</h1>
+        <div class="sub" id="brandSub">免费厕所 · 官方打车 · 圣水 弘大延南 明洞乙支路 汉南梨泰院</div>
+      </div>
+      <div class="langs" role="group" aria-label="Language">
+        <button data-lang="zh" aria-pressed="true">中文</button>
+        <button data-lang="en" aria-pressed="false">EN</button>
+        <button data-lang="ko" aria-pressed="false">한국어</button>
+      </div>
+    </div>
+
+    <button class="sos" id="sosBtn" aria-label="Find nearest free toilet">
+      <span class="ic">🚻</span>
+      <span class="txt">
+        <span class="t1" id="sosTitle">找最近的免费厕所</span>
+        <span class="t2" id="sosSub">点一次 · 按距离排序 · 直接导航</span>
+      </span>
+      <span class="arr">→</span>
+    </button>
+
+    <div class="chips" id="chips" role="group" aria-label="Area filter"></div>
+  </header>
+
+  <div class="bar">
+    <div class="count" id="count"></div>
+    <div class="seg" role="group">
+      <button data-view="map" aria-pressed="true" id="viewMap">地图</button>
+      <button data-view="list" aria-pressed="false" id="viewList">列表</button>
+    </div>
+  </div>
+
+  <div class="banner" id="geoBanner">
+    <span id="geoBannerText"></span>
+    <button id="geoRetry">重试</button>
+  </div>
+
+  <div id="map" aria-label="Map of free toilets"></div>
+  <div class="mapnote" id="mapNote"></div>
+
+  <div class="list" id="list"></div>
+
+  <section class="survive">
+    <div class="survive-head">
+      <div>
+        <div class="micro" id="survMicro">SURVIVAL CARDS</div>
+        <h2 class="serif" id="survTitle">厕所 · 打车生存卡</h2>
+      </div>
+    </div>
+    <div class="tabs" role="group">
+      <button data-tab="toilet" aria-pressed="true" id="tabToilet">🚻 厕所</button>
+      <button data-tab="taxi" aria-pressed="false" id="tabTaxi">🚕 打车</button>
+    </div>
+    <div id="tabBody"></div>
+  </section>
+
+  <footer>
+    <div class="em"><span>🚨 112 警察</span><span>🚑 119 急救</span><span>☎️ 120 旅游咨询（多语）</span></div>
+    <div id="footNote"></div>
+  </footer>
+</div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="bg"></div>
+  <div class="panel">
+    <div class="st" id="sheetTitle">Open in a map app</div>
+    <div class="ss" id="sheetSub"></div>
+    <div class="opts" id="sheetOpts"></div>
+    <button class="close" id="sheetClose">Cancel</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+/* ============================================================
+   SEOUL SURVIVAL MAP — data
+   Coordinates: OpenStreetMap / Nominatim (2026-12). Hours are
+   typical operating hours; always re-check on site.
+   ============================================================ */
+const REGIONS = [
+  {id:'all',      ko:'전체',        zh:'全部',            en:'All',        color:'#22303C'},
+  {id:'seongsu',  ko:'성수',        zh:'圣水',            en:'Seongsu',    color:'#5F7F6B'},
+  {id:'hongdae',  ko:'홍대·연남',   zh:'弘大·延南',       en:'Hongdae',    color:'#B4857A'},
+  {id:'myeongdong',ko:'명동·을지로',zh:'明洞·乙支路',     en:'Myeongdong', color:'#7C8AA0'},
+  {id:'hannam',   ko:'한남·이태원', zh:'汉南·梨泰院',     en:'Hannam',     color:'#A98467'}
+];
+
+const TAGS = {
+  'gate-out':{ko:'개찰구 밖',zh:'闸机外',en:'Outside gate'},
+  'gate-in' :{ko:'개찰구 안',zh:'闸机内',en:'Inside gate'},
+  '24h'     :{ko:'24시간',zh:'24小时',en:'24 h'},
+  'baby'    :{ko:'기저귀대',zh:'婴儿台',en:'Baby table'},
+  'step-free':{ko:'무장애',zh:'无障碍',en:'Step-free'},
+  'purchase':{ko:'매장 이용',zh:'需消费',en:'Purchase first'},
+  'queue'   :{ko:'대기 가능',zh:'可能排队',en:'May queue'},
+  'staff'   :{ko:'역무원 호출',zh:'找站务员',en:'Ask staff'},
+  'market'  :{ko:'시장',zh:'市场',en:'Market'}
+};
+
+/* o = open hour, c = close hour (24 = midnight) ; days: 'all' | 'weekday' */
+const SPOTS = [
+  /* ---------- 성수 SEONGSU ---------- */
+  {id:'ss1',r:'seongsu',lat:37.544426,lng:127.057032,
+   ko:'성수역 2번 출구',zh:'圣水站 2号出口',en:'Seongsu Stn. Exit 2',
+   koSub:'2호선',zhSub:'2号线',enSub:'Line 2',
+   koD:'개찰구 밖 B1 대합실, 2번 출구 쪽 · 여자 화장실 12칸 · 기저귀 교환대',
+   zhD:'闸机外 B1 大厅, 2号出口侧 · 女厕12间 · 有婴儿台',
+   enD:'Unpaid B1 concourse by Exit 2 · 12 stalls · baby changing table',
+   h:'05:00–24:00',o:5,c:24,d:'all',tags:['gate-out','baby','staff']},
+  {id:'ss2',r:'seongsu',lat:37.546823,lng:127.048080,
+   ko:'뚝섬역 6번 출구',zh:'纛岛站 6号出口',en:'Ttukseom Stn. Exit 6',
+   koSub:'2호선',zhSub:'2号线',enSub:'Line 2',
+   koD:'개찰구 밖 2층, 역무실 옆 · 여자 화장실 12칸',
+   zhD:'闸机外 2层, 站务室旁 · 女厕12间',
+   enD:'Unpaid area, 2F next to the station office · 12 stalls',
+   h:'05:00–24:00',o:5,c:24,d:'all',tags:['gate-out','staff']},
+  {id:'ss3',r:'seongsu',lat:37.543139,lng:127.041872,
+   ko:'서울숲 방문자센터',zh:'首尔林访客中心',en:'Seoul Forest Visitor Center',
+   koSub:'뚝섬로 273',zhSub:'纛岛路 273',enSub:'273 Ttukseom-ro',
+   koD:'공원 안 무장애 화장실 · 기저귀 교환대 · 산책 중 가장 편한 곳',
+   zhD:'园区内无障碍厕所 · 婴儿台 · 散步时最方便',
+   enD:'Step-free toilet inside the park · baby table',
+   h:'24시간',o:0,c:24,d:'all',tags:['24h','step-free','baby']},
+  {id:'ss4',r:'seongsu',lat:37.541405,lng:127.056912,
+   ko:'성수연방',zh:'圣水联邦',en:'Seongsu Yeonbang',
+   koSub:'성수이로14길 14',zhSub:'圣水二路14街 14',enSub:'14 Seongsu-iro 14-gil',
+   koD:'1층 안쪽 · 남녀 각 1칸뿐이라 붐비면 대기',
+   zhD:'1层里侧 · 男女各1间, 忙时要排队',
+   enD:'Back of 1F · one stall per gender, expect a queue',
+   h:'24시간',o:0,c:24,d:'all',tags:['24h','queue']},
+  {id:'ss5',r:'seongsu',lat:37.544859,lng:127.052445,
+   ko:'성수근린공원',zh:'圣水近邻公园',en:'Seongsu Neighborhood Park',
+   koSub:'연무장5길 9-16',zhSub:'练武场5街 9-16',enSub:'9-16 Yeonmujang 5-gil',
+   koD:'공원 공중화장실 · 무장애 칸 있음 · 밤에도 열려 있음',
+   zhD:'公园公厕 · 有无障碍间 · 夜间也开放',
+   enD:'Park public toilet · step-free stall · open late',
+   h:'24시간',o:0,c:24,d:'all',tags:['24h','step-free']},
+  {id:'ss6',r:'seongsu',lat:37.541825,lng:127.056459,
+   ko:'대림창고',zh:'大林仓库',en:'Daelim Warehouse',
+   koSub:'성수이로 78',zhSub:'圣水二路 78',enSub:'78 Seongsu-iro',
+   koD:'1층 입구 옆 · 카페라 음료 주문이 필요해요',
+   zhD:'1层入口旁 · 咖啡店, 需先点单',
+   enD:'Beside the 1F entrance · cafe, order something first',
+   h:'11:00–22:00',o:11,c:22,d:'all',tags:['purchase']},
+
+  /* ---------- 홍대·연남 HONGDAE ---------- */
+  {id:'hd1',r:'hongdae',lat:37.557156,lng:126.923888,
+   ko:'홍대입구역 2번 출구',zh:'弘大入口站 2号出口',en:'Hongik Univ. Stn. Exit 2',
+   koSub:'2호선',zhSub:'2号线',enSub:'Line 2',
+   koD:'개찰구 밖 B1 · 2·3번 출구 방향 대합실, 8·9번 출구 쪽에도 있음',
+   zhD:'闸机外 B1 · 2/3号出口方向大厅, 8/9号出口侧也有',
+   enD:'Unpaid B1 concourse toward Exits 2–3 · also near Exits 8–9',
+   h:'05:00–24:00',o:5,c:24,d:'all',tags:['gate-out','baby','staff']},
+  {id:'hd2',r:'hongdae',lat:37.556889,lng:126.924123,
+   ko:'홍대입구역 9번 출구',zh:'弘大入口站 9号出口',en:'Hongik Univ. Stn. Exit 9',
+   koSub:'2호선 · 홍대거리 앞',zhSub:'2号线 · 弘大街头',enSub:'Line 2 · Hongdae street',
+   koD:'사람이 가장 많은 9번 출구 · 같은 역 B1 화장실로 들어가면 됨',
+   zhD:'人最多的9号出口 · 进站厅B1用同一处厕所',
+   enD:'Busiest exit — use the same B1 station toilet',
+   h:'05:00–24:00',o:5,c:24,d:'all',tags:['gate-out','staff']},
+  {id:'hd3',r:'hongdae',lat:37.557920,lng:126.926135,
+   ko:'AK&홍대',zh:'AK&弘大',en:'AK& Hongdae',
+   koSub:'양화로 188',zhSub:'杨花路 188',enSub:'188 Yanghwa-ro',
+   koD:'4·5번 출구와 직결되는 쇼핑몰 · 각 층에 화장실 · 기저귀 교환대',
+   zhD:'与4/5号出口直连的商场 · 各层都有 · 有婴儿台',
+   enD:'Mall connected to Exits 4–5 · toilets on every floor · baby table',
+   h:'11:00–22:00',o:11,c:22,d:'all',tags:['baby','step-free']},
+  {id:'hd4',r:'hongdae',lat:37.560397,lng:126.923658,
+   ko:'연남파출소',zh:'延南派出所',en:'Yeonnam Police Box',
+   koSub:'연남로 4',zhSub:'延南路 4',enSub:'4 Yeonnam-ro',
+   koD:'가로수길 옆 개방 화장실 · 경찰서라 밤에도 안심',
+   zhD:'林荫路旁的开放厕所 · 派出所旁, 夜里也安心',
+   enD:'Open toilet beside the tree-lined lane · safe at night',
+   h:'24시간',o:0,c:24,d:'all',tags:['24h','step-free']},
+  {id:'hd5',r:'hongdae',lat:37.565030,lng:126.921780,
+   ko:'은행나무어린이공원',zh:'银杏树儿童公园',en:'Ginkgo Children\u2019s Park',
+   koSub:'성미산로29길 17-3',zhSub:'城美山路29街 17-3',enSub:'17-3 Seongmisan-ro 29-gil',
+   koD:'작은 공원 공중화장실 · 연남동 골목 산책 중 이용',
+   zhD:'小公园公厕 · 逛延南洞小巷时用',
+   enD:'Small park toilet · handy while walking Yeonnam',
+   h:'24시간',o:0,c:24,d:'all',tags:['24h']},
+  {id:'hd6',r:'hongdae',lat:37.564514,lng:126.921910,
+   ko:'연남동주민센터',zh:'延南洞居民中心',en:'Yeonnam Community Center',
+   koSub:'성미산로29길 17-9',zhSub:'城美山路29街 17-9',enSub:'17-9 Seongmisan-ro 29-gil',
+   koD:'평일 09:00–20:00만 · 주말엔 닫혀요',
+   zhD:'仅平日 09:00–20:00 · 周末关闭',
+   enD:'Weekdays 09:00–20:00 only · closed weekends',
+   h:'09:00–20:00',o:9,c:20,d:'weekday',tags:['step-free','staff']},
+  {id:'hd7',r:'hongdae',lat:37.550989,lng:126.921068,
+   ko:'KT&G 상상마당',zh:'KT&G想象广场',en:'KT&G Sangsang Madang',
+   koSub:'어울마당로 65',zhSub:'游乐广场路 65',enSub:'65 Eoulmadang-ro',
+   koD:'1층 안쪽 · 공연·전시 보러 왔을 때 · 건물 안 화장실',
+   zhD:'1层里侧 · 看演出展览时用 · 楼内厕所',
+   enD:'Back of 1F · inside the arts building',
+   h:'11:00–21:00',o:11,c:21,d:'all',tags:['purchase']},
+
+  /* ---------- 명동·을지로 MYEONGDONG ---------- */
+  {id:'md1',r:'myeongdong',lat:37.560872,lng:126.984721,
+   ko:'명동역 5번 출구',zh:'明洞站 5号出口',en:'Myeongdong Stn. Exit 5',
+   koSub:'4호선 · 개찰구 안',zhSub:'4号线 · 闸机内',enSub:'Line 4 · inside gate',
+   koD:'개찰구 안 B1 5번 출구 쪽 · 비상게이트 호출벨 누르고 "화장실" 하면 통과',
+   zhD:'闸机内 B1 5号出口侧 · 按紧急门铃说“洗手间”即可通过',
+   enD:'Inside the gate, B1 by Exit 5 · press the emergency gate bell and say “hwajangsil”',
+   h:'05:00–24:00',o:5,c:24,d:'all',tags:['gate-in','baby','staff']},
+  {id:'md2',r:'myeongdong',lat:37.566373,lng:126.983216,
+   ko:'을지로입구역 4번 출구',zh:'乙支路入口站 4号出口',en:'Euljiro 1-ga Stn. Exit 4',
+   koSub:'2호선',zhSub:'2号线',enSub:'Line 2',
+   koD:'개찰구 밖 B1 4번 출구 바로 옆 · 카드 안 찍고 이용',
+   zhD:'闸机外 B1, 4号出口旁边 · 不用刷卡',
+   enD:'Unpaid B1 right by Exit 4 · no card tap needed',
+   h:'05:00–24:00',o:5,c:24,d:'all',tags:['gate-out','staff']},
+  {id:'md3',r:'myeongdong',lat:37.566516,lng:126.992618,
+   ko:'을지로3가역',zh:'乙支路3街站',en:'Euljiro 3-ga Stn.',
+   koSub:'2·3호선',zhSub:'2/3号线',enSub:'Lines 2 & 3',
+   koD:'B1 2번 출구 쪽(밖), B2 3번 출구 쪽(안) 두 곳',
+   zhD:'B1 2号出口侧(外), B2 3号出口侧(内) 两处',
+   enD:'B1 by Exit 2 (unpaid) and B2 by Exit 3 (inside gate)',
+   h:'05:00–24:00',o:5,c:24,d:'all',tags:['gate-out','gate-in','staff']},
+  {id:'md4',r:'myeongdong',lat:37.560982,lng:126.981152,
+   ko:'신세계백화점 본점',zh:'新世界百货 本店',en:'Shinsegae Dept. Store (Main)',
+   koSub:'회현역 7번 출구',zhSub:'会贤站 7号出口',enSub:'Hoehyeon Stn. Exit 7',
+   koD:'각 층 화장실 · 기저귀 교환대 · 명동에서 가장 깨끗한 편',
+   zhD:'各层都有 · 有婴儿台 · 明洞最干净的一档',
+   enD:'Every floor · baby table · among the cleanest in Myeongdong',
+   h:'10:30–20:00',o:10.5,c:20,d:'all',tags:['baby','step-free']},
+  {id:'md5',r:'myeongdong',lat:37.564874,lng:126.981734,
+   ko:'롯데백화점 본점',zh:'乐天百货 本店',en:'Lotte Dept. Store (Main)',
+   koSub:'을지로입구역 7번 출구',zhSub:'乙支路入口站 7号出口',enSub:'Euljiro 1-ga Stn. Exit 7',
+   koD:'각 층 화장실 · 지하 식품관 쪽이 덜 붐벼요',
+   zhD:'各层都有 · 地下食品馆那边人少',
+   enD:'Every floor · the B1 food hall ones are quieter',
+   h:'10:30–20:30',o:10.5,c:20.5,d:'all',tags:['baby','step-free']},
+  {id:'md6',r:'myeongdong',lat:37.563401,lng:126.982874,
+   ko:'NOON SQUARE',zh:'NOON SQUARE',en:'NOON SQUARE',
+   koSub:'명동길 14',zhSub:'明洞街 14',enSub:'14 Myeongdong-gil',
+   koD:'명동 한복판 쇼핑몰 · 각 층 · 명동성당 방향',
+   zhD:'明洞正中间商场 · 各层都有 · 往明洞教堂方向',
+   enD:'Mall in the middle of Myeongdong · every floor',
+   h:'11:00–22:00',o:11,c:22,d:'all',tags:['baby','step-free']},
+  {id:'md7',r:'myeongdong',lat:37.559284,lng:126.994477,
+   ko:'남산골한옥마을',zh:'南山谷韩屋村',en:'Namsangol Hanok Village',
+   koSub:'퇴계로34길 28',zhSub:'退溪路34街 28',enSub:'28 Toegye-ro 34-gil',
+   koD:'한옥마을 안 공중화장실 · 무장애 · 월요일 휴무',
+   zhD:'韩屋村内公厕 · 无障碍 · 周一休馆',
+   enD:'Public toilet inside the village · step-free · closed Mondays',
+   h:'09:00–20:00',o:9,c:20,d:'all',tags:['step-free']},
+  {id:'md8',r:'myeongdong',lat:37.567069,lng:127.009899,
+   ko:'동대문디자인플라자',zh:'东大门设计广场',en:'Dongdaemun Design Plaza',
+   koSub:'DDP · 을지로 281',zhSub:'DDP · 乙支路 281',enSub:'DDP · 281 Euljiro',
+   koD:'지하 1층·각 층 화장실 · 넓고 무장애 · 밤늦게까지',
+   zhD:'地下一层及各层 · 宽敞无障碍 · 开到很晚',
+   enD:'B1 and every floor · roomy, step-free · open late',
+   h:'10:00–20:00',o:10,c:20,d:'all',tags:['step-free','baby']},
+  {id:'md9',r:'myeongdong',lat:37.570189,lng:126.999500,
+   ko:'광장시장',zh:'广藏市场',en:'Gwangjang Market',
+   koSub:'동호로 · 종로5가',zhSub:'东湖路 · 钟路5街',enSub:'Dongho-ro · Jongno 5-ga',
+   koD:'시장 입구와 골목 안 공중화장실 · 먹거리 골목 끝에도 있음',
+   zhD:'市场入口和巷内公厕 · 美食街尽头也有',
+   enD:'Public toilets at the entrances and inside the alleys',
+   h:'09:00–23:00',o:9,c:23,d:'all',tags:['market']},
+
+  /* ---------- 한남·이태원 HANNAM ---------- */
+  {id:'hn1',r:'hannam',lat:37.539796,lng:127.001751,
+   ko:'한강진역',zh:'汉江镇站',en:'Hangangjin Stn.',
+   koSub:'6호선 · 개찰구 안',zhSub:'6号线 · 闸机内',enSub:'Line 6 · inside gate',
+   koD:'B1 GS25 편의점 옆 · 막히면 개찰구 옆 비상벨 누르기',
+   zhD:'B1 GS25便利店旁 · 被拦就按闸机旁紧急铃',
+   enD:'B1 beside GS25 · if blocked, press the emergency bell at the gate',
+   h:'05:00–24:00',o:5,c:24,d:'all',tags:['gate-in','staff']},
+  {id:'hn2',r:'hannam',lat:37.534409,lng:126.994108,
+   ko:'이태원역 3번 출구',zh:'梨泰院站 3号出口',en:'Itaewon Stn. Exit 3',
+   koSub:'6호선',zhSub:'6号线',enSub:'Line 6',
+   koD:'개찰구 밖 B1 3번 출구 쪽 · 이태원 메인거리 바로 앞',
+   zhD:'闸机外 B1 3号出口侧 · 梨泰院主街正前方',
+   enD:'Unpaid B1 by Exit 3 · right at the main Itaewon strip',
+   h:'05:00–24:00',o:5,c:24,d:'all',tags:['gate-out','staff']},
+  {id:'hn3',r:'hannam',lat:37.540860,lng:127.002488,
+   ko:'블루스퀘어',zh:'Blue Square',en:'Blue Square',
+   koSub:'이태원로 294',zhSub:'梨泰院路 294',enSub:'294 Itaewon-ro',
+   koD:'극장 로비 화장실 · 공연 없어도 이용 가능',
+   zhD:'剧场大厅厕所 · 没演出也能用',
+   enD:'Theatre lobby toilets · usable without a ticket',
+   h:'09:00–22:00',o:9,c:22,d:'all',tags:['step-free','baby']},
+  {id:'hn4',r:'hannam',lat:37.541831,lng:126.997021,
+   ko:'남산 야외식물원',zh:'南山野外植物园',en:'Namsan Outdoor Botanical Garden',
+   koSub:'소월로 323',zhSub:'素月路 323',enSub:'323 Sowol-ro',
+   koD:'리움 옆 언덕 · 공중화장실 2곳 · 산책로 입구',
+   zhD:'Leeum旁坡上 · 两处公厕 · 步道入口',
+   enD:'On the hill by Leeum · two public toilets at the trail head',
+   h:'24시간',o:0,c:24,d:'all',tags:['24h','step-free']},
+  {id:'hn5',r:'hannam',lat:37.534122,lng:126.992173,
+   ko:'이태원3 공중화장실',zh:'梨泰院3号公厕',en:'Itaewon Public Toilet No.3',
+   koSub:'이태원로 164-1',zhSub:'梨泰院路 164-1',enSub:'164-1 Itaewon-ro',
+   koD:'메인거리 중간 공중화장실 · 기저귀 교환대 · 밤에도 개방',
+   zhD:'主街中段公厕 · 有婴儿台 · 夜间开放',
+   enD:'Mid-strip public toilet · baby table · open at night',
+   h:'24시간',o:0,c:24,d:'all',tags:['24h','baby']},
+  {id:'hn6',r:'hannam',lat:37.534590,lng:126.989908,
+   ko:'동호프라자',zh:'东湖广场',en:'Dongho Plaza',
+   koSub:'이태원로 145',zhSub:'梨泰院路 145',enSub:'145 Itaewon-ro',
+   koD:'은행 건물 안 지정 개방 화장실 · 건물 문이 닫히면 이용 어려움',
+   zhD:'银行楼内指定开放厕所 · 楼门关闭后不便使用',
+   enD:'Designated open toilet in the bank building · closed when the lobby is',
+   h:'09:00–18:00',o:9,c:18,d:'all',tags:['step-free']},
+  {id:'hn7',r:'hannam',lat:37.538045,lng:126.999280,
+   ko:'리움미술관',zh:'三星美术馆 Leeum',en:'Leeum Museum of Art',
+   koSub:'이태원로55길 60',zhSub:'梨泰院路55街 60',enSub:'60 Itaewon-ro 55-gil',
+   koD:'미술관 로비 화장실 · 무장애 · 월요일 휴무',
+   zhD:'美术馆大厅厕所 · 无障碍 · 周一休馆',
+   enD:'Museum lobby toilets · step-free · closed Mondays',
+   h:'10:00–18:00',o:10,c:18,d:'all',tags:['step-free','baby']}
+];
+
+/* ============================================================
+   i18n
+   ============================================================ */
+const I18N = {
+  zh:{htmlLang:'zh-CN',
+    micro:'SEOUL · SURVIVAL MAP',
+    title:'首尔生存地图',
+    sub:'免费厕所 · 官方打车 · 圣水 弘大延南 明洞乙支路 汉南梨泰院',
+    sosTitle:'找最近的免费厕所',
+    sosSub:'点一次 · 按距离排序 · 直接导航',
+    count:n=>`共 <b>${n}</b> 处免费厕所`,
+    map:'地图', list:'列表',
+    locating:'正在定位…',
+    bannerNoGeo:'打开定位即可按距离排序 · 也可以在下面的列表里选区域',
+    bannerDenied:'浏览器没有给出位置权限，按区域浏览也可以',
+    retry:'重试',
+    near:'最近',
+    walk:n=>`步行${n}分钟`,
+    m:n=>`${n}m`,
+    openNow:'开放中', closedNow:'已结束',
+    weekdayOnly:'周末关闭',
+    go:'导航',
+    sheetTitle:'用地图App打开', sheetClose:'取消',
+    mapNote:'点地图上的圆点看详情 · 缩放查看区域',
+    survMicro:'SURVIVAL CARDS',
+    survTitle:'厕所 · 打车生存卡',
+    tabToilet:'🚻 厕所', tabTaxi:'🚕 打车',
+    nearestToast:(n,d)=>`最近的免费厕所：${n} · 步行${d}分钟`,
+    geoFail:'没拿到位置，请允许定位后重试',
+    foot:'数据：OpenStreetMap · 首尔市开放厕所资料（2026年12月整理）。营业时间和出入方式可能临时变更，出发前请在地图上再确认一次。',
+    /* toilet cards */
+    c1k:'01 · 密码锁', c1t:'咖啡店厕所大多要密码',
+    c1p:'韩国咖啡店、餐厅的厕所门常装密码锁。密码一般就印在小票最下面——4位数字，常带 * 或 #。没拿到小票就直接给店员看下面这句。',
+    c1ko:'화장실 비밀번호가 뭐예요?',
+    c1zh:'请问洗手间密码是多少？',
+    c1en:'What is the restroom password?',
+    c1hint:'把屏幕给店员看就可以了',
+    c2k:'02 · 闸机里面', c2t:'地铁闸机内的厕所怎么进',
+    c2p:'首尔地铁部分厕所设在闸机内。不用买票：',
+    c2l:['走到闸机旁的「비상게이트（紧急门）」按呼叫铃','对着对讲说「화장실」（洗手间）','站务员会直接开门放你过，不收费'],
+    c2n:'找不到站务员时，按闸机侧面的红色通话按钮也可以。',
+    c3k:'03 · 再进站不花第二次钱', c3t:'同一站 15 分钟内再进站',
+    c3p:'用 T-money 卡出站上厕所，15分钟内从同一站、同一线路再进站，会按换乘处理，不再扣基本费。（机场铁路 AREX 不适用）',
+    c4k:'04 · 地图搜索词', c4t:'在地图里搜这两个词',
+    c4p:'Naver Map / KakaoMap 搜「개방화장실」（开放厕所）或「공중화장실」（公共厕所）。百货、大商场、区政府、派出所门口有开放厕所标牌，都能免费进。',
+    /* taxi */
+    tck:'防宰客 · 官方打车',
+    tct:'这三款都能用海外卡，先看价格再上车',
+    tk1t:'k.ride — 中文界面，支付宝·微信支付',
+    tk1d:'Kakao 旗下外国人专用。简体中文界面、100多种语言自动翻译，可用支付宝·微信支付和海外卡，上车前先显示预估车费。',
+    tk2t:'Uber — 习惯用的那个',
+    tk2d:'在韩国也能叫到持牌出租车，海外卡和账号照常用，价格在上车前显示。适合已经习惯 Uber 的人。',
+    tk3t:'TABA — 首尔市支持的官方外国人打车',
+    tk3d:'用本国手机号注册，海外卡「先付款后乘车」，避免到站被加价。有简体中文界面。',
+    tk4t:'上车前后 30 秒检查',
+    tk4l:['上车确认计价器已开（前座前方），不坐「一口价」','下车要收据（영수증），英文地址可要求打印','车内有 QR 码，可举报拒载·绕路·加价；也可打 120（多语）'],
+    appOpen:'打开',
+    tnote:'价格与支持的语言可能更新，以 App 内显示为准。深夜在弘大·梨泰院一带，用 App 叫车比路边拦车更不容易被加价。'
+  },
+  en:{htmlLang:'en',
+    micro:'SEOUL · SURVIVAL MAP',
+    title:'Seoul Survival Map',
+    sub:'Free toilets · official taxis · Seongsu · Hongdae · Myeongdong · Hannam',
+    sosTitle:'Nearest free toilet',
+    sosSub:'One tap · sorted by distance · straight to directions',
+    count:n=>`<b>${n}</b> free toilets`,
+    map:'Map', list:'List',
+    locating:'Locating…',
+    bannerNoGeo:'Turn on location to sort by distance — or browse by area below',
+    bannerDenied:'Your browser didn’t share a location. You can still browse by area.',
+    retry:'Retry',
+    near:'Nearest',
+    walk:n=>`${n} min walk`,
+    m:n=>`${n} m`,
+    openNow:'Open now', closedNow:'Closed',
+    weekdayOnly:'Weekdays only',
+    go:'Directions',
+    sheetTitle:'Open in a map app', sheetClose:'Cancel',
+    mapNote:'Tap a dot for details · pinch to zoom',
+    survMicro:'SURVIVAL CARDS',
+    survTitle:'Toilet & taxi survival cards',
+    tabToilet:'🚻 Toilets', tabTaxi:'🚕 Taxis',
+    nearestToast:(n,d)=>`Nearest free toilet: ${n} · ${d} min walk`,
+    geoFail:'Couldn’t get your location. Allow location and try again.',
+    foot:'Data: OpenStreetMap and Seoul open-toilet listings (compiled Dec 2026). Hours and access can change — check the map once more before you go.',
+    c1k:'01 · The door code', c1t:'Most cafe toilets are locked',
+    c1p:'Cafe and restaurant toilets in Korea often have a keypad. The code is usually printed at the very bottom of your receipt — 4 digits, often with * or #. No receipt? Show the staff this line.',
+    c1ko:'화장실 비밀번호가 뭐예요?',
+    c1zh:'请问洗手间密码是多少？',
+    c1en:'What is the restroom password?',
+    c1hint:'Just show this screen to the staff',
+    c2k:'02 · Inside the gate', c2t:'Toilets behind the subway fare gates',
+    c2p:'Some Seoul subway toilets sit inside the paid area. You do not need a ticket:',
+    c2l:['Find the “비상게이트” (emergency gate) beside the turnstiles and press the call button','Say “hwajangsil” (restroom) into the speaker','Staff will open the gate — no charge'],
+    c2n:'If no staff is around, the red intercom button on the gate side works too.',
+    c3k:'03 · No second fare', c3t:'Re-enter within 15 minutes',
+    c3p:'Tap out with T-money, use the toilet, and re-enter the same station on the same line within 15 minutes: it counts as a transfer and the base fare is not charged again. (Airport Railroad AREX excluded.)',
+    c4k:'04 · Map search words', c4t:'Search these two words',
+    c4p:'In Naver Map or KakaoMap, search “개방화장실” (open toilet) or “공중화장실” (public toilet). Department stores, malls, district offices and police boxes display an open-toilet sign — walk in, it’s free.',
+    tck:'No rip-offs · official rides',
+    tct:'All three take foreign cards and show the fare first',
+    tk1t:'k.ride — Chinese UI, Alipay & WeChat Pay',
+    tk1d:'Kakao’s app for foreign visitors. Simplified-Chinese interface, auto-translation in 100+ languages, Alipay / WeChat Pay / overseas cards, and an estimated fare before you book.',
+    tk2t:'Uber — the one you already have',
+    tk2d:'Works with licensed taxis in Korea, using your existing account and overseas card, with the price shown before you ride.',
+    tk3t:'TABA — backed by the Seoul city government',
+    tk3d:'Sign up with your home phone number and pay by overseas card before boarding, so there is no surprise at the destination. Simplified-Chinese interface available.',
+    tk4t:'30-second check before and after',
+    tk4l:['Check the meter is running (front of the cabin) — avoid flat-fare offers','Ask for the receipt (영수증); an English address can be printed','Scan the QR in the car to report refusal, detours or overcharging; or call 120 (multilingual)'],
+    appOpen:'Open',
+    tnote:'Prices and supported languages change — trust what the app shows. Late at night in Hongdae or Itaewon, hailing through an app is safer than flagging a street cab.'
+  },
+  ko:{htmlLang:'ko',
+    micro:'SEOUL · SURVIVAL MAP',
+    title:'서울 생존 지도',
+    sub:'무료 화장실 · 공식 택시 · 성수 · 홍대·연남 · 명동·을지로 · 한남·이태원',
+    sosTitle:'지금 제일 가까운 화장실',
+    sosSub:'한 번 누르면 거리순 · 바로 길찾기',
+    count:n=>`무료 화장실 <b>${n}</b>곳`,
+    map:'지도', list:'목록',
+    locating:'위치 확인 중…',
+    bannerNoGeo:'위치를 켜면 가까운 순서로 정렬돼요 · 아래에서 구역으로 골라도 됩니다',
+    bannerDenied:'브라우저가 위치를 주지 않았어요. 구역별로 골라 보셔도 됩니다.',
+    retry:'다시 시도',
+    near:'가장 가까움',
+    walk:n=>`도보 ${n}분`,
+    m:n=>`${n}m`,
+    openNow:'영업 중', closedNow:'영업 종료',
+    weekdayOnly:'주말 휴무',
+    go:'길찾기',
+    sheetTitle:'지도 앱으로 열기', sheetClose:'닫기',
+    mapNote:'지도 점을 누르면 상세 · 확대해 구역 확인',
+    survMicro:'SURVIVAL CARDS',
+    survTitle:'화장실 · 택시 생존 카드',
+    tabToilet:'🚻 화장실', tabTaxi:'🚕 택시',
+    nearestToast:(n,d)=>`가장 가까운 곳: ${n} · 도보 ${d}분`,
+    geoFail:'위치를 못 받았어요. 위치를 허용하고 다시 눌러 주세요.',
+    foot:'데이터: OpenStreetMap · 서울시 개방 화장실 자료(2026년 12월 정리). 영업시간과 출입 방식은 현장에서 바뀔 수 있으니 출발 전 지도에서 한 번 더 확인하세요.',
+    c1k:'01 · 비밀번호', c1t:'카페 화장실은 대부분 잠겨 있어요',
+    c1p:'한국 카페·식당 화장실 문에는 비밀번호 키패드가 흔합니다. 비밀번호는 보통 영수증 맨 아래에 4자리(＊·＃ 포함)로 찍혀 있어요. 영수증이 없으면 아래 문장을 직원에게 보여주세요.',
+    c1ko:'화장실 비밀번호가 뭐예요?',
+    c1zh:'请问洗手间密码是多少？',
+    c1en:'What is the restroom password?',
+    c1hint:'화면을 직원에게 보여주면 됩니다',
+    c2k:'02 · 개찰구 안쪽', c2t:'개찰구 안 화장실 들어가는 법',
+    c2p:'서울 지하철 화장실 중에는 개찰구 안쪽에 있는 곳이 있습니다. 표를 살 필요는 없어요.',
+    c2l:['개찰구 옆 「비상게이트」 호출 버튼 누르기','인터폰에 「화장실」이라고 말하기','역무원이 열어 줍니다 · 요금 없음'],
+    c2n:'역무원이 안 보이면 게이트 옆 빨간 통화 버튼도 됩니다.',
+    c3k:'03 · 두 번 내지 않기', c3t:'같은 역 15분 재승차',
+    c3p:'T-money로 나가서 화장실 다녀온 뒤 15분 안에 같은 역·같은 노선으로 다시 들어가면 환승으로 처리돼 기본요금이 또 나가지 않아요. (공항철도 AREX 제외)',
+    c4k:'04 · 지도 검색어', c4t:'지도에 이 두 단어를 쳐 보세요',
+    c4p:'네이버지도·카카오맵에서 「개방화장실」 또는 「공중화장실」을 검색하세요. 백화점·대형몰·주민센터·파출소는 개방 화장실 표지판이 붙어 있어 무료로 들어갈 수 있습니다.',
+    tck:'바가지 안 쓰는 공식 택시',
+    tct:'세 가지 모두 해외 카드가 되고, 타기 전에 요금이 보여요',
+    tk1t:'k.ride — 중국어 화면, 알리페이·위챗페이',
+    tk1d:'카카오모빌리티의 외국인 전용 앱. 중국어(간체) 화면, 100개 이상 언어 자동번역, 알리페이·위챗페이·해외 카드 결제, 호출 전 예상요금 확인.',
+    tk2t:'Uber — 쓰던 그대로',
+    tk2d:'한국에서도 라이선스 택시를 호출합니다. 기존 계정과 해외 카드 그대로, 탑승 전에 요금이 표시돼요.',
+    tk3t:'TABA — 서울시가 지원하는 공식 외국인 택시',
+    tk3d:'본국 전화번호로 가입하고 해외 카드로 미리 결제한 뒤 탑승 — 도착 후 추가 요금이 없습니다. 중국어(간체) 화면 지원.',
+    tk4t:'타기 전·후 30초 점검',
+    tk4l:['탄 뒤 미터기 켜졌는지 확인(앞좌석 앞) · 「정찰제」 제안은 거절','내릴 때 영수증(요청 시 영문 주소 병기) 받기','차 안 QR로 승차거부·우회·부당요금 신고, 또는 120(외국어 상담)'],
+    appOpen:'열기',
+    tnote:'요금과 지원 언어는 바뀔 수 있어요 — 앱에 뜨는 값이 기준입니다. 늦은 밤 홍대·이태원에서는 길에서 잡는 것보다 앱 호출이 바가지 위험이 적어요.'
+  }
+};
+
+/* ============================================================
+   state
+   ============================================================ */
+let lang = localStorage.getItem('ssm_lang') || 'zh';
+if(!I18N[lang]) lang = 'zh';
+let region = 'all';
+let view = 'map';
+let tab = 'toilet';
+let myPos = null;
+let nearestId = null;
+
+const $ = s => document.querySelector(s);
+const T = () => I18N[lang];
+
+/* ---------- helpers ---------- */
+function kst(){ // {h, m, day 0=Sun}
+  const now = new Date();
+  const parts = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',weekday:'short',hour12:false}).formatToParts(now);
+  const g = k => parts.find(p=>p.type===k)?.value;
+  const days = {Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6};
+  return {h:+g('hour')%24, m:+g('minute'), day:days[g('weekday')]};
+}
+function isOpen(s){
+  const {h,m,day} = kst();
+  if(s.d==='weekday' && (day===0||day===6)) return false;
+  const t = h + m/60;
+  return t >= s.o && t < s.c;
+}
+function haversine(a,b){
+  const R=6371000, dLat=(b.lat-a.lat)*Math.PI/180, dLng=(b.lng-a.lng)*Math.PI/180;
+  const la1=a.lat*Math.PI/180, la2=b.lat*Math.PI/180;
+  const x=Math.sin(dLat/2)**2 + Math.cos(la1)*Math.cos(la2)*Math.sin(dLng/2)**2;
+  return 2*R*Math.asin(Math.sqrt(x));
+}
+const regOf = id => REGIONS.find(r=>r.id===id) || REGIONS[0];
+const nameOf = s => s[lang];
+const subOf  = s => s[lang+'Sub'];
+const descOf = s => s[lang+'D'];
+function distOf(s){
+  if(!myPos) return null;
+  const d = haversine(myPos, {lat:s.lat,lng:s.lng});
+  return Math.round(d);
+}
+function fmtDist(d){ return d<1000 ? T().m(d) : (d/1000).toFixed(1)+' km'; }
+function walkMin(d){ return Math.max(1, Math.round(d/78)); }
+
+/* ---------- map app links ---------- */
+function links(s){
+  const q = encodeURIComponent(s.ko);
+  return {
+    google:`https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}&travelmode=walking`,
+    kakao:`https://map.kakao.com/link/to/${q},${s.lat},${s.lng}`,
+    naver:`https://map.naver.com/p/search/${q}`
+  };
+}
+
+/* ============================================================
+   render
+   ============================================================ */
+function visibleSpots(){
+  let arr = SPOTS.filter(s => region==='all' || s.r===region);
+  if(myPos) arr = arr.map(s=>({s,d:distOf(s)})).sort((a,b)=>a.d-b.d).map(x=>x.s);
+  return arr;
+}
+
+function setLang(l){
+  lang = l; localStorage.setItem('ssm_lang', l);
+  document.documentElement.lang = T().htmlLang;
+  document.title = T().title + ' · ' + (l==='ko'?'무료 화장실·택시':l==='en'?'Free toilets & taxis':'免费厕所·打车');
+  renderAll();
+}
+
+function renderAll(){
+  const t = T();
+  $('#brandMicro').textContent = t.micro;
+  $('#brandTitle').textContent = t.title;
+  $('#brandSub').textContent = t.sub;
+  $('#sosTitle').textContent = t.sosTitle;
+  $('#sosSub').textContent = t.sosSub;
+  $('#viewMap').textContent = t.map;
+  $('#viewList').textContent = t.list;
+  $('#mapNote').textContent = t.mapNote;
+  $('#survMicro').textContent = t.survMicro;
+  $('#survTitle').textContent = t.survTitle;
+  $('#tabToilet').textContent = t.tabToilet;
+  $('#tabTaxi').textContent = t.tabTaxi;
+  $('#footNote').textContent = t.foot;
+  $('#geoBannerText').textContent = myPos ? '' : t.bannerNoGeo;
+  if(!myPos) $('#geoBanner').classList.add('show');
+  else $('#geoBanner').classList.remove('show');
+
+  document.querySelectorAll('.langs button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.lang===lang)));
+
+  renderChips();
+  renderList();
+  renderTab();
+  renderMarkers();
+}
+
+function renderChips(){
+  const box = $('#chips'); box.innerHTML='';
+  REGIONS.forEach(r=>{
+    const b = document.createElement('button');
+    b.className='chip'; b.setAttribute('aria-pressed', String(region===r.id));
+    b.innerHTML = `<span class="dot" style="background:${r.color}"></span>${r[lang]}`;
+    b.onclick = ()=>{ region=r.id; nearestId=null; renderChips(); renderList(); renderMarkers(); if(map) fitRegion(); };
+    box.appendChild(b);
+  });
+}
+
+function renderList(){
+  const t = T();
+  const arr = visibleSpots();
+  $('#count').innerHTML = t.count(arr.length) + (myPos?' · '+t.near:'');
+
+  const list = $('#list'); list.innerHTML='';
+  arr.forEach((s,i)=>{
+    const d = distOf(s);
+    const open = isOpen(s);
+    const near = s.id===nearestId;
+    const el = document.createElement('div');
+    el.className = 'spot' + (near?' near':'');
+    el.dataset.id = s.id;
+    el.innerHTML = `
+      ${near?`<span class="nearest-badge">${t.near}</span>`:''}
+      <div class="num">${String(i+1).padStart(2,'0')}</div>
+      <div class="body">
+        <div class="nm">${nameOf(s)}</div>
+        <div class="sub">${[subOf(s), regOf(s.r)[lang]].filter(Boolean).join(' · ')}</div>
+        <div class="desc">${descOf(s)}</div>
+        <div class="meta">
+          <span class="tag hrs">${s.h}</span>
+          <span class="tag ${open?'open':'closed'}">${open?t.openNow:t.closedNow}</span>
+          ${s.d==='weekday'?`<span class="tag warn">${t.weekdayOnly}</span>`:''}
+          ${s.tags.map(k=>`<span class="tag">${TAGS[k][lang]}</span>`).join('')}
+        </div>
+      </div>
+      <div class="side">
+        ${d!==null?`<div class="dist">${fmtDist(d)}<small>${t.walk(walkMin(d))}</small></div>`:''}
+        <button class="go ${near?'pri':''}" data-go="${s.id}">${t.go} ↗</button>
+      </div>`;
+    list.appendChild(el);
+  });
+}
+
+/* ---------- directions sheet ---------- */
+function openSheet(id){
+  const s = SPOTS.find(x=>x.id===id); if(!s) return;
+  const l = links(s), t = T();
+  const optsHTML = [
+    ['#03C75A','#fff','N','Naver Map','map.naver.com',l.naver],
+    ['#FAE100','#3A2E00','K','Kakao Map','map.kakao.com',l.kakao],
+    ['#1A73E8','#fff','G','Google Maps','maps.google.com',l.google]
+  ].map(([bg,fg,sh,n,d,href])=>`<a class="opt" href="${href}" target="_blank" rel="noopener">
+      <span class="lg" style="background:${bg};color:${fg}">${sh}</span>
+      <span><span class="on">${n}</span><div class="od">${d}</div></span>
+      <span class="oa">↗</span></a>`).join('');
+  $('#sheetTitle').textContent = t.sheetTitle;
+  $('#sheetSub').textContent = nameOf(s) + ' · ' + s.h;
+  $('#sheetOpts').innerHTML = optsHTML;
+  $('#sheetClose').textContent = t.sheetClose;
+  $('#sheet').classList.add('show');
+}
+function closeSheet(){ $('#sheet').classList.remove('show'); }
+
+function renderTab(){
+  const t = T();
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.tab===tab)));
+  const box = $('#tabBody'); box.innerHTML='';
+  const card = (kicker,title,bodyHTML)=>`
+    <div class="tcard">
+      <div class="kicker">${kicker}</div>
+      <h3>${title}</h3>
+      ${bodyHTML}
+    </div>`;
+
+  if(tab==='toilet'){
+    box.innerHTML = `
+      ${card(t.c1k, t.c1t, `<p>${t.c1p}</p>
+        <div class="bigphrase">
+          <div class="ko">${t.c1ko}</div>
+          <div class="zh">${t.c1zh}</div>
+          <div class="en">${t.c1en}</div>
+          <div class="hint">${t.c1hint}</div>
+        </div>`)}
+      ${card(t.c2k+' · 中文', t.c2t, `<p>${t.c2p}</p><ol>${t.c2l.map(x=>`<li>${x}</li>`).join('')}</ol><p><b>${t.c2n}</b></p>`)}
+      ${card(t.c3k, t.c3t, `<p>${t.c3p}</p>`)}
+      ${card(t.c4k, t.c4t, `<p>${t.c4p}</p>`)}
+      <div class="note">${t.note||''}</div>`;
+  }else{
+    const app = (color, short, name, desc, href)=>`
+      <a class="app" href="${href}" target="_blank" rel="noopener">
+        <span class="logo" style="background:${color}">${short}</span>
+        <span><span class="an">${name}</span><div class="ad">${desc}</div></span>
+        <span class="ar">${t.appOpen} ↗</span>
+      </a>`;
+    box.innerHTML = `
+      ${card(t.tck, t.tct, `<div class="apps">
+        ${app('#3C3C3C','k.ride','k.ride',t.tk1d,'https://www.kakaomobility.com/k-ride')}
+        ${app('#000000','Uber','Uber',t.tk2d,'https://www.uber.com/kr/en/')}
+        ${app('#C4523C','TABA','TABA',t.tk3d,'https://www.tabataxi.app/')}
+      </div>`)}
+      ${card('04 · CHECK', t.tk4t, `<ol>${t.tk4l.map(x=>`<li>${x}</li>`).join('')}</ol>`)}
+      <div class="note">${t.tnote}</div>`;
+  }
+}
+
+/* ---------- map ---------- */
+let map=null, layer=null, meMarker=null, tileFallback=false;
+function initMap(){
+  map = L.map('map',{zoomControl:true,attributionControl:true,scrollWheelZoom:false}).setView([37.5560,126.9750],12);
+  const carto = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{
+    maxZoom:19, subdomains:'abcd',
+    attribution:'&copy; OpenStreetMap &copy; CARTO'
+  });
+  carto.on('tileerror', ()=>{
+    if(tileFallback) return;
+    tileFallback = true;
+    map.removeLayer(carto);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
+  });
+  carto.addTo(map);
+  layer = L.layerGroup().addTo(map);
+  setTimeout(()=>map.invalidateSize(), 250);
+}
+function popupHTML(s){
+  const l = links(s), t=T();
+  return `<div class="pop-t">${nameOf(s)}</div>
+    <div class="pop-h">${s.h} · ${isOpen(s)?t.openNow:t.closedNow}</div>
+    <div class="pop-links">
+      <a class="pri" href="${l.naver}" target="_blank" rel="noopener">Naver</a>
+      <a href="${l.kakao}" target="_blank" rel="noopener">Kakao</a>
+      <a href="${l.google}" target="_blank" rel="noopener">Google</a>
+    </div>`;
+}
+function pinIcon(s){
+  const c = regOf(s.r).color;
+  const cls = s.id===nearestId ? 'pin near' : 'pin';
+  return L.divIcon({className:'', html:`<div class="${cls}" style="background:${s.id===nearestId?'':c}">🚻</div>`, iconSize:[26,26], iconAnchor:[13,13], popupAnchor:[0,-12]});
+}
+function renderMarkers(){
+  if(!map) return;
+  layer.clearLayers();
+  visibleSpots().forEach(s=>{
+    L.marker([s.lat,s.lng],{icon:pinIcon(s), title:nameOf(s)})
+      .bindPopup(popupHTML(s))
+      .on('click',()=>{})
+      .addTo(layer);
+  });
+  if(meMarker){ map.removeLayer(meMarker); meMarker=null; }
+  if(myPos){
+    meMarker = L.marker([myPos.lat,myPos.lng],{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[16,16],iconAnchor:[8,8]})}).addTo(map).bindPopup('You are here');
+  }
+}
+function fitRegion(){
+  if(!map) return;
+  const arr = visibleSpots();
+  if(!arr.length) return;
+  const b = L.latLngBounds(arr.map(s=>[s.lat,s.lng]));
+  map.fitBounds(b.pad(0.22),{maxZoom:16});
+}
+
+/* ---------- geolocation ---------- */
+function locate(silent){
+  const t = T();
+  if(!navigator.geolocation){ if(!silent) toast(t.geoFail); return; }
+  if(!silent) toast(t.locating);
+  navigator.geolocation.getCurrentPosition(
+    pos=>{
+      myPos = {lat:pos.coords.latitude,lng:pos.coords.longitude};
+      /* the nearest toilet is searched across every area, then the filter opens up so it is on screen */
+      let best=null,bd=Infinity;
+      SPOTS.forEach(s=>{const d=haversine(myPos,{lat:s.lat,lng:s.lng}); if(d<bd){bd=d;best=s;}});
+      if(best){ nearestId = best.id; region='all'; }
+      renderAll();
+      if(map){
+        if(best) map.setView([best.lat,best.lng],15,{animate:true});
+        else map.setView([myPos.lat,myPos.lng],14);
+      }
+      if(best) toast(t.nearestToast(nameOf(best), walkMin(Math.round(bd))));
+      // scroll to nearest card
+      const el = document.querySelector(`.spot[data-id="${nearestId}"]`);
+      if(el) setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'center'}),250);
+    },
+    err=>{
+      $('#geoBanner').classList.add('show');
+      $('#geoBannerText').textContent = t.bannerDenied;
+      if(!silent) toast(t.geoFail);
+    },
+    {enableHighAccuracy:true, timeout:9000, maximumAge:60000}
+  );
+}
+
+let toastTimer=null;
+function toast(msg){
+  const el = $('#toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove('show'), 3200);
+}
+
+/* ---------- wiring ---------- */
+document.querySelectorAll('.langs button').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{
+  view=b.dataset.view;
+  document.body.classList.toggle('mapmode', view==='map');
+  document.body.classList.toggle('listmode', view==='list');
+  document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed', String(x.dataset.view===view)));
+  if(map && view==='map') setTimeout(()=>{map.invalidateSize(); fitRegion();},120);
+});
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{ tab=b.dataset.tab; renderTab(); });
+$('#sosBtn').onclick = ()=>{ if(view!=='map'){view='map';document.body.classList.remove('listmode');document.body.classList.add('mapmode');document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.view==='map')));setTimeout(()=>map&&map.invalidateSize(),120);} locate(false); };
+$('#geoRetry').onclick = ()=>locate(false);
+$('#list').addEventListener('click', e=>{ const b = e.target.closest('[data-go]'); if(b) openSheet(b.dataset.go); });
+$('#sheetClose').onclick = closeSheet;
+$('#sheet').addEventListener('click', e=>{ if(e.target.classList.contains('bg')) closeSheet(); });
+
+/* ---------- boot ---------- */
+initMap();
+setLang(lang);
+fitRegion();
+/* try a quiet location request on load so distances appear immediately */
+setTimeout(()=>{ if(navigator.permissions){ navigator.permissions.query({name:'geolocation'}).then(p=>{ if(p.state==='granted') locate(true); }).catch(()=>{}); } },600);
+</script>
+</body>
+</html>
