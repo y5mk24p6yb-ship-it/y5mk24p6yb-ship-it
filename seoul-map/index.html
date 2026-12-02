@@ -792,6 +792,7 @@ function renderAll(){
   $('#tabTaxi').textContent = t.tabTaxi;
   $('#footNote').textContent = t.foot;
   $('#geoBannerText').textContent = myPos ? '' : t.bannerNoGeo;
+  $('#geoRetry').textContent = t.retry;
   if(!myPos) $('#geoBanner').classList.add('show');
   else $('#geoBanner').classList.remove('show');
 
@@ -891,7 +892,7 @@ function renderTab(){
           <div class="en">${t.c1en}</div>
           <div class="hint">${t.c1hint}</div>
         </div>`)}
-      ${card(t.c2k+' · 中文', t.c2t, `<p>${t.c2p}</p><ol>${t.c2l.map(x=>`<li>${x}</li>`).join('')}</ol><p><b>${t.c2n}</b></p>`)}
+      ${card(t.c2k, t.c2t, `<p>${t.c2p}</p><ol>${t.c2l.map(x=>`<li>${x}</li>`).join('')}</ol><p><b>${t.c2n}</b></p>`)}
       ${card(t.c3k, t.c3t, `<p>${t.c3p}</p>`)}
       ${card(t.c4k, t.c4t, `<p>${t.c4p}</p>`)}
       <div class="note">${t.note||''}</div>`;
