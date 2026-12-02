@@ -706,7 +706,12 @@ const I18N = {
 /* ============================================================
    state
    ============================================================ */
-let lang = localStorage.getItem('ssm_lang') || 'zh';
+/* storage can be blocked in in-app browsers (WeChat, Xiaohongshu) — never let that break the map */
+const store = {
+  get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+};
+let lang = store.get('ssm_lang') || 'zh';
 if(!I18N[lang]) lang = 'zh';
 let region = 'all';
 let view = 'map';
@@ -770,7 +775,7 @@ function visibleSpots(){
 }
 
 function setLang(l){
-  lang = l; localStorage.setItem('ssm_lang', l);
+  lang = l; store.set('ssm_lang', l);
   document.documentElement.lang = T().htmlLang;
   document.title = T().title + ' · ' + (l==='ko'?'무료 화장실·택시':l==='en'?'Free toilets & taxis':'免费厕所·打车');
   renderAll();
