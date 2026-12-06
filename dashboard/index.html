@@ -257,8 +257,8 @@
     </div>
     <div class="kpi">
       <div class="top"><span aria-hidden="true">⚙️</span>자동 루틴</div>
-      <div class="val" id="kpiRoutines">17<small>개</small></div>
-      <div class="cap">매일·매주 정해진 시각에 가동</div>
+      <div class="val" id="kpiRoutines">13<small>개</small></div>
+      <div class="cap">가동 13개 · 네이버 4개는 일시정지</div>
     </div>
     <div class="kpi">
       <div class="top"><span aria-hidden="true">⏳</span>대기·발표</div>
@@ -268,7 +268,7 @@
     <div class="kpi">
       <div class="top"><span aria-hidden="true">🍀</span>당첨·수익</div>
       <div class="val" id="kpiWins">0<small>건</small></div>
-      <div class="cap" id="kpiWinsCap">샤오홍수 9편 업로드 · 경륜 3건 접수 · 쿠팡 파트너스 승인</div>
+      <div class="cap" id="kpiWinsCap">샤오홍수 21노트 · 좋아요 169 · 저장 188</div>
     </div>
   </section>
 
@@ -315,7 +315,7 @@
   <section class="today" aria-label="오늘의 체크리스트">
     <div class="today-head">
       <div class="t">📝 오늘의 체크리스트 <span>12월 6일 (일)</span></div>
-      <div class="today-prog" id="todoProg">0/13</div>
+      <div class="today-prog" id="todoProg">0/12</div>
     </div>
     <ul class="today-list" id="todayList"></ul>
   </section>
@@ -330,7 +330,7 @@
   </nav>
 
   <footer>
-    <b>2026년 12월 6일 오전 5시 10분 기준</b> 실제로 챙기고 있는 일만 담았어요 · 6시간마다 자동으로 최신화됩니다<br>
+    <b>2026년 12월 6일 오후 11시 37분 기준</b> 실제로 챙기고 있는 일만 담았어요 · 6시간마다 자동으로 최신화됩니다<br>
     방 그림은 외부 이미지 없이 인라인 SVG로 직접 그렸고, 체크·메모는 이 기기에만 저장됩니다 (전송 없음)
   </footer>
 </div>
@@ -414,10 +414,10 @@
     },
     {
       id: "blog", cat: "content", icon: "✍️", title: "네이버 블로그 · 사계절 작은 서랍", sub: "season_pick · 임시저장 전용",
-      status: "auto", badge: "태그 15개 4편 완료 · 루틴 재개",
+      status: "wait", badge: "자동 루틴 일시정지 · 수동 전환",
       meta: [
-        ["완료", "부모님 크리스마스 선물·풀리오·방콕 ③·다이빙 로그북 — 4편 태그 15개 수정 발행"],
-        ["재개", "임시저장 09:30 / 13:00 / 17:00 하루 3편 — 발행은 직접"],
+        ["정지", "동생 계정 로그인 차단 사례 확인 → 서로이웃 14:00·임시저장 3회 루틴 모두 일시정지"],
+        ["대체", "글·사진은 여기서 뽑아 드리고 임시저장은 직접 — 네이버 자동 접속은 당분간 안 함"],
         ["원칙", "발행은 직접 · 협찬 안내는 맨 위 텍스트 대신 이미지 배너"]
       ],
       link: ["블로그", "https://blog.naver.com/season_pick"]
@@ -434,7 +434,7 @@
     },
     {
       id: "insta", cat: "content", icon: "📸", title: "인스타 · 클립 릴스", sub: "my_little_seasonpick",
-      status: "auto", badge: "릴스 12/05~12/20 · 오늘 02편",
+      status: "auto", badge: "방콕 02편 → 12/20 총정리",
       meta: [
         ["순서표", "12/05 방콕 01 → 12/06 방콕 02 → 12/20 리틀리 10도시 총정리 — 매일 22:00 1편"],
         ["게시", "다이빙 무료 샘플 포스터 3장 + 후킹 문구, 스레드 게시 + 첫 댓글 리틀리 링크"],
@@ -443,13 +443,13 @@
       link: ["인스타그램", "https://www.instagram.com/my_little_seasonpick"]
     },
     {
-      id: "xhs", cat: "content", icon: "📕", title: "샤오홍수 · jennjenn", sub: "중국어 여행 정보 · 3~9탄 시리즈",
-      status: "win", badge: "9편 업로드 · 좋아요 50 · 저장 50",
+      id: "xhs", cat: "content", icon: "📕", title: "샤오홍수 · jennjenn", sub: "중국어 여행 정보 · 부산 심화 시리즈",
+      status: "win", badge: "노트 21개 · 좋아요 169 · 저장 188",
       meta: [
-        ["반응", "3~9탄까지 올리고 좋아요 50 · 저장 50 — 교통편이 가장 높고 지방 문의가 많음"],
-        ["완성", "공항→종로 · 서울→부산(KTX 54,400원) · 부산 지도 · 경복궁·전주 한복 · 남성 · 가족 코스"],
-        ["숏폼", "여행 다이어리 숏폼 3편(서울·부산·한복 산책) — 정보 카드 사이에 섞어 올림"],
-        ["다음", "정동진·속초·대전·전주·경주 교통편 → 커플·여성 편 → 롯데월드 교복+매직패스 편"]
+        ["반응", "하루 만에 좋아요 169 · 저장 188 — 합계 357 (저장이 더 많은 실용 정보 신호)"],
+        ["게시", "5-2탄 부산+서울 3+3일 1,115뷰 · 10탄 아울렛 495뷰 — 둘 다 게시 완료"],
+        ["완성", "5-3 부산 교통·숙소·패스 · 5-4 부산 화장실·약국 · 11탄 블루리본 · 12탄 미쉐린 빕구르망 — 4세트 드라이브 백업"],
+        ["다음", "부산 실사 숏츠 제작 중 → 5-3 → 5-4 → 숏츠 1편 → 11탄 → 12탄 순서로 업로드"]
       ],
       link: ["샤오홍수", "https://www.xiaohongshu.com"]
     },
@@ -464,12 +464,12 @@
       link: ["지도 열기", "https://y5mk24p6yb-ship-it.github.io/y5mk24p6yb-ship-it/seoul-map/"]
     },
     {
-      id: "krace", cat: "content", icon: "🏆", title: "경륜·경정 건전화 공모전", sub: "숏폼 + 포스터 2점 · 오늘 12/06(일) 마감",
-      status: "win", badge: "오늘 마감 · 3건 접수 완료",
+      id: "krace", cat: "content", icon: "🏆", title: "경륜·경정 건전화 공모전", sub: "숏폼 + 포스터 2점 · 12/06 마감 완료",
+      status: "wait", badge: "3건 접수 완료 · 결과 대기",
       meta: [
         ["접수", "숏폼(idx 4798) · 포스터 1(idx 4796) · 포스터 2(idx 4680) — 3건 모두 접수"],
         ["검증", "접수확인 목록에서 3건 확인 · 제출본 MD5까지 대조"],
-        ["남은 것", "오늘 12/06(일) 마감 — 접수 3건 최종 확인 뒤 결과 발표 대기 (확인증 보관)"]
+        ["마감", "12/06(일) 마감 종료 — 확인증 보관하고 결과 발표만 기다리면 됨"]
       ]
     },
     {
@@ -516,12 +516,12 @@
     /* 3. 디지털 상품 ---------------------------------------------------- */
     {
       id: "littly", cat: "digital", icon: "🔗", title: "리틀리 · litt.ly/season_pick", sub: "여행 가이드북 · 다이어리 판매",
-      status: "win", badge: "무료 샘플 0원 공개",
+      status: "win", badge: "2027 플래너 한글판 라이브",
       meta: [
-        ["신규", "[무료] 다이빙 짐체크 & 로그북 맛보기 0원 — 상품 블럭 최상단 공개"],
-        ["배포", "다이빙 로그북 무료 배포 글 초안 완성(스레드·인스타·블로그) — 올리기만 하면 됨"],
-        ["수정", "프리다이빙 로그북 2종 스팟 28곳 일치 — 표지·내지·번들·리틀리 4곳"],
-        ["남은 것", "판매자 주소·통신판매번호 입력 · 무료 샘플 0원 받기 폰에서 확인"]
+        ["신규", "2027 아시아 시즌 트래블 플래너 한글판 — 40쪽 · 링크 768개 · 공휴일 24일 · 4,900원"],
+        ["등록", "② 여행 다이어리 · 하이퍼링크 블럭에 라이브 등록 완료 (카카오 로그인 세션 유지)"],
+        ["파일", "굿노트 월·일 시작 + A4 인쇄용 3종 PDF 1.83MB · SIL OFL 무료 상업용 폰트"],
+        ["검토", "상단 단독 블럭 분리 · 6,900→4,900 할인가 표시 여부 — jenn 님 결정 대기"]
       ],
       link: ["리틀리", "https://litt.ly/season_pick"]
     },
@@ -557,12 +557,12 @@
       link: ["토지이음", "https://www.eum.go.kr"]
     },
     {
-      id: "etsy", cat: "digital", icon: "🧳", title: "Etsy · Europe Rail", sub: "SeasonalDiary 영문 다이어리 · 표지 v2",
-      status: "win", badge: "Payoneer·Etsy 승인 완료",
+      id: "etsy", cat: "digital", icon: "🧳", title: "Etsy · SeasonalDiary", sub: "영문 다이어리 · 구글 로그인·정산 연결",
+      status: "win", badge: "구글 로그인 · Payoneer 연결 확인",
       meta: [
-        ["승인", "Payoneer 계정 최종 승인 + Etsy Payments 연동 완료 (12/04)"],
-        ["증빙", "재산세 고지서(Tax Document) OCR 통과로 주소 증빙 종결"],
-        ["다음", "SeasonalDiary 첫 디지털 상품 리스팅 — 등록비 $0.20 카드 설정부터"]
+        ["로그인", "12/06 구글 로그인 성공 — 샵 만들기·정산(Payoneer) 단계까지 들어간 것 확인"],
+        ["보류", "개설 수수료 $19 카드 등록은 추후 한꺼번에 — 지금은 등록하지 않음"],
+        ["다음", "샵 오픈 뒤 다이빙 로그북 $7.99 → 2027 플래너 $11.99 리스팅"]
       ],
       link: ["Etsy", "https://www.etsy.com"]
     },
@@ -635,15 +635,15 @@
     { t: "08:30", label: "고급 영어 단어 5개 학습", days: null },
     { t: "09:00", label: "사주 아침 리포트 · 날씨·메일 스캔", days: null },
     { t: "09:14", label: "싱가포르 마일리지 좌석 체크", days: null },
-    { t: "09:30", label: "블로그 임시저장 1편", days: null },
+    { t: "09:30", label: "블로그 임시저장 1편", days: null, paused: true },
     { t: "09:30", label: "2호 소방관·아이 심야고백 쇼츠 제작", days: [5] },
     { t: "10:15", label: "기프티콘 설문·퀴즈 응모", days: [2, 5] },
     { t: "11:10", label: "미리캔버스 심사 확인 · 빈 자리 제출", days: null },
-    { t: "13:00", label: "블로그 임시저장 2편", days: null },
-    { t: "14:00", label: "블로그 서로이웃 5명", days: null },
+    { t: "13:00", label: "블로그 임시저장 2편", days: null, paused: true },
+    { t: "14:00", label: "블로그 서로이웃 5명", days: null, paused: true },
     { t: "15:00", label: "3호 럭키참 쇼츠 자동 제작", days: null },
     { t: "16:30", label: "스레드 스하리·다이버 소통", days: null },
-    { t: "17:00", label: "블로그 임시저장 3편", days: null },
+    { t: "17:00", label: "블로그 임시저장 3편", days: null, paused: true },
     { t: "17:14", label: "싱가포르 마일리지 좌석 체크", days: null },
     { t: "10:00", label: "파우더룸 체험단 신청·당첨 확인", days: [1, 3, 5] },
     { t: "10:00", label: "모두의체험단 배송형 신청", days: [2, 4, 6] },
@@ -733,18 +733,17 @@
 
 
   var TODOS = [
-    { id: "d6reels", txt: "인스타 릴스 12/06 방콕 02편 업로드 (매일 22:00)", when: "오늘" },
-    { id: "d6yt2", txt: "2호 〈The Notes on the Pillow〉12/06 09:47 예약 확인", when: "오늘" },
-    { id: "d6cozy", txt: "4호 10편 오늘 21:13부터 15편까지 하루 1~2편", when: "오늘" },
-    { id: "d6krace", txt: "경륜 공모전 오늘 12/06 마감 — 접수 3건 최종 확인", when: "오늘" },
-    { id: "d6xhs", txt: "샤오홍수 지방 교통편 1편(정동진·속초) 제작", when: "오늘" },
+    { id: "d6xhs53", txt: "샤오홍수 5-3탄(부산 교통·숙소·패스) 업로드", when: "오늘" },
+    { id: "d6xhs54", txt: "샤오홍수 5-4탄(부산 화장실·약국) 업로드", when: "오늘" },
+    { id: "d6xhsreel", txt: "부산 실사 숏츠 마무리 — 카드 사이에 1편 끼워 올리기", when: "오늘" },
+    { id: "d6xhs11", txt: "11탄 블루리본 · 12탄 미쉐린 빕구르망 — 하루 1~2개 리듬으로 업로드", when: "이번 주" },
+    { id: "d6littly", txt: "2027 플래너 단독 블럭 분리 · 6,900→4,900 할인가 표시 결정", when: "이번 주" },
+    { id: "d6jomalone", txt: "조 말론 공병 글 — 공식몰 없으면 링크 빼고 노쇼핑 일상글로", when: "이번 주" },
+    { id: "d6naver", txt: "동생 계정 보호조치 어떻게 풀리는지 지켜보기 (자동 접속은 계속 정지)", when: "이번 주" },
+    { id: "d6krace", txt: "경륜 공모전 접수확인증 보관 — 결과 발표 대기", when: "이번 주" },
     { id: "d6sg", txt: "아시아나 로그인 보안 인증 한 번 통과 → 4월 좌석 재조회", when: "오늘" },
-    { id: "d6etsy", txt: "Etsy 첫 디지털 상품 리스팅 (등록비 $0.20 카드 설정)", when: "오늘" },
-    { id: "d6dive", txt: "다이빙 로그북 무료 배포 글 스레드·인스타에 올리기", when: "이번 주" },
-    { id: "d6xhs2", txt: "샤오홍수 커플·여성 편 · 롯데월드 교복+매직패스 편", when: "이번 주" },
-    { id: "d6blog", txt: "블로그 임시저장 4편 발행 (부모님 선물·풀리오·방콕③·다이빙)", when: "이번 주" },
-    { id: "d6land", txt: "어머님 2주택 — 남동생 쪽 취득가·시세 확인해 세액 비교", when: "이번 주" },
     { id: "d6miri", txt: "미리캔버스 빈 자리 나오면 크리스마스 13종 먼저 제출", when: "12/08경" },
+    { id: "d6etsy", txt: "Etsy 개설 수수료 $19 카드 — 나중에 한꺼번에 등록", when: "나중에" },
     { id: "d6powder", txt: "파우더룸 12/08 발표 2건 확인 (실질 12/09) · 레뷰 카누 12/10", when: "12/08" }
   ];
 
