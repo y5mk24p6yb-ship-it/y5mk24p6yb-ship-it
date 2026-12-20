@@ -24,7 +24,7 @@ All buttons and cards are plain `<a href="…">` elements in `index.html`:
 - **Etsy shop** — the blue button in the *Coloring Books* section → `https://seasonpickco.etsy.com`
 - **Coloring book cards** — each `.book` card links directly to its Etsy listing.
 - **Free printable** — the terracotta button in the *Featured* card → `freebies/seoul-free-coloring-pages.pdf`
-- **Follow & Quiet Stories** — YouTube (`@your_luckycharm`, `@midnightconfession_lifegoeson`) and Pinterest (`your_luckycharms`)
+- **Follow & Quiet Stories** — YouTube (`@your_luckycharm`, `@midnightconfession_lifegoeson`, `@cozydogandcat`) and Pinterest (`your_luckycharms`)
 
 ## Switching on more books (Amazon KDP)
 
